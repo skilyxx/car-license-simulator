@@ -24,9 +24,10 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-arena" class="chip primary" type="button">⛶ 沉浸开玩</button>
+      <button id="btn-arena" class="chip primary race-entry" type="button">🏁 竞赛模式 <small>全屏操作</small></button>
       <button id="btn-physics" class="chip active" type="button">物理层 · 开</button>
       <button id="btn-restart" class="chip" type="button">重来 (R)</button>
+      <span class="version-tag" id="version-tag-page">v1.0.1</span>
     </div>
   </header>
 
@@ -130,7 +131,7 @@
 
 <div class="arena" id="arena" aria-hidden="true">
   <div class="arena-bar">
-    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 训练场</span></div>
+    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v1.0.1</span></div>
     <div class="arena-tabs" id="arena-tabs">
       <button class="arena-tab active" data-level="0" type="button"><b>01</b><i></i></button>
       <button class="arena-tab" data-level="1" type="button"><b>02</b><i></i></button>
@@ -138,14 +139,40 @@
       <button class="arena-tab" data-level="3" type="button"><b>04</b><i></i></button>
     </div>
     <div class="arena-meta">
-      <div class="arena-rank" id="arena-rank">★ 0 / 9 · 萌新</div>
+      <div class="arena-rank" id="arena-rank">★ 0 / 9 · 纯新手</div>
       <button class="arena-icon" id="arena-lesson" type="button" aria-label="查看原理">?</button>
       <button class="arena-icon" id="arena-physics" type="button" aria-label="物理层开关">◎</button>
-      <button class="arena-icon exit" id="arena-exit" type="button" aria-label="退出沉浸模式">✕</button>
+      <button class="arena-icon exit" id="arena-exit" type="button" aria-label="退出竞赛模式">✕</button>
     </div>
   </div>
+
   <div class="arena-body" id="arena-body"></div>
-  <div class="arena-foot"><span id="arena-hint">按住方向打方向 · 松开即回正</span><span>ESC 退出</span></div>
+
+  <div class="race-controls" id="race-controls" aria-label="竞赛模式操作区">
+    <div class="race-pad race-left">
+      <button class="race-btn steer" data-key="left" type="button" aria-label="向左打方向">◀<small>左打</small></button>
+      <button class="race-btn center" data-key="center" type="button" aria-label="方向回正">◎<small>回正</small></button>
+      <button class="race-btn steer" data-key="right" type="button" aria-label="向右打方向">▶<small>右打</small></button>
+    </div>
+    <div class="race-readout"><span id="race-gear">N</span><b id="race-speed">0.0</b><small>m/s</small></div>
+    <div class="race-pad race-right">
+      <button class="race-btn brake" data-key="brake" type="button" aria-label="刹车">■<small>刹车</small></button>
+      <button class="race-btn rev" data-key="down" type="button" aria-label="倒车">▼<small>倒车</small></button>
+      <button class="race-btn fwd" data-key="up" type="button" aria-label="前进">▲<small>前进</small></button>
+    </div>
+  </div>
+
+  <div class="rotate-gate" id="rotate-gate">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>横屏体验更好</h2>
+      <p>竞赛模式会自动把画面铺满屏幕，横屏时左右操作区刚好落在拇指位置。</p>
+      <div class="rotate-actions">
+        <button id="rotate-go" class="modal-btn" type="button">申请横屏</button>
+        <button id="rotate-stay" class="modal-btn sec" type="button">继续竖屏</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="game.js"></script>

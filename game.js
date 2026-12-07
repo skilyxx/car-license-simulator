@@ -10,6 +10,7 @@
      dtheta/dt = v*tan(delta) / L
    ============================================================ */
 
+const VERSION = '1.0.1';
 const PX = 30;                       // 每米像素
 const CW = 1000, CH = 640;
 // 画布按 CSS 等比缩小到手机宽度，画面内文字要反向放大才能保持可读
@@ -171,6 +172,7 @@ const state = {
   ghost: null,
   toastTimer: 0,
   arena: false,
+  portraitOK: false,
   startTime: 0
 };
 
@@ -604,40 +606,66 @@ const sideEl = document.querySelector('.side');
 function fitArena() {
   if (!state.arena) return;
   const box = arenaBody.querySelector('.stage');
-  const ctrl = arenaBody.querySelector('.controls');
   if (!box) return;
-  const availW = Math.max(120, arenaBody.clientWidth - 16);
-  const availH = Math.max(120, arenaBody.clientHeight - 16 - (ctrl ? ctrl.offsetHeight : 0) - 6);
+  // 竞赛模式：整个屏幕都是操作区，画面铺满可用空间，按钮悬浮在两侧
+  const availW = Math.max(120, arenaBody.clientWidth - 8);
+  const availH = Math.max(120, arenaBody.clientHeight - 8);
   const s = Math.min(availW / CW, availH / CH);
   const w = Math.round(CW * s), h = Math.round(CH * s);
   box.style.width = w + 'px'; box.style.height = h + 'px';
   canvasEl.style.width = w + 'px'; canvasEl.style.height = h + 'px';
 }
+function isTouchDevice() {
+  return (window.matchMedia && matchMedia('(pointer:coarse)').matches) || navigator.maxTouchPoints > 0;
+}
+async function lockLandscape() {
+  if (!isTouchDevice()) return;
+  try {
+    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+      await screen.orientation.lock('landscape');
+    }
+  } catch (_) { /* Safari/iframe 会拒绝，靠引导层兜底 */ }
+}
+function checkRotateGate() {
+  if (!state.arena || !isTouchDevice()) return;
+  const portrait = window.matchMedia && matchMedia('(orientation: portrait)').matches;
+  $('rotate-gate').classList.toggle('show', !!portrait && !state.portraitOK);
+}
 function enterArena() {
   if (state.arena) return;
   state.arena = true;
+  state.portraitOK = false;
   audio(); sfx.enter();
   arenaBody.appendChild(stageCol);
   arenaEl.classList.add('on');
   arenaEl.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('arena-mode');
-  requestAnimationFrame(fitArena);
-  try { if (arenaEl.requestFullscreen) arenaEl.requestFullscreen().catch(() => {}); } catch (_) {}
+  document.body.classList.add('arena-mode', 'race-mode');
+  requestAnimationFrame(() => {
+    fitArena();
+    let p;
+    try { p = arenaEl.requestFullscreen && arenaEl.requestFullscreen(); } catch (_) {}
+    Promise.resolve(p).catch(() => {}).finally(() => {
+      lockLandscape().then(() => setTimeout(checkRotateGate, 350));
+    });
+  });
 }
 function exitArena() {
   if (!state.arena) return;
   state.arena = false;
+  state.portraitOK = false;
+  $('rotate-gate').classList.remove('show');
   const box = arenaBody.querySelector('.stage');
   if (box) { box.style.width = ''; box.style.height = ''; }
   canvasEl.style.width = ''; canvasEl.style.height = '';
   mainEl.insertBefore(stageCol, sideEl);
   arenaEl.classList.remove('on');
   arenaEl.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('arena-mode');
+  document.body.classList.remove('arena-mode', 'race-mode');
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
   try { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (_) {}
 }
-window.addEventListener('resize', fitArena);
-window.addEventListener('orientationchange', () => setTimeout(fitArena, 200));
+window.addEventListener('resize', () => { fitArena(); checkRotateGate(); });
+window.addEventListener('orientationchange', () => setTimeout(() => { fitArena(); checkRotateGate(); }, 200));
 
 function toast(msg, kind) {
   const el = $('toast');
@@ -694,6 +722,9 @@ function updateReadouts() {
   $('hud-speed').textContent = Math.abs(c.v).toFixed(1);
   $('hud-steer').textContent = degv;
   $('hud-radius').textContent = isFinite(R) ? R.toFixed(1) : '∞';
+  const gear = $('race-gear'), speed = $('race-speed');
+  if (gear) gear.textContent = c.v > 0.05 ? 'D' : c.v < -0.05 ? 'R' : 'N';
+  if (speed) speed.textContent = Math.abs(c.v).toFixed(1);
   $('ro-steer').textContent = degv + '°' + (d < -0.01 ? ' 左' : d > 0.01 ? ' 右' : '');
   $('ro-radius').textContent = isFinite(R) ? R.toFixed(1) + ' m' : '∞（直行）';
   $('ro-diff').textContent = diff.toFixed(2) + ' m';
@@ -882,7 +913,7 @@ window.addEventListener('blur', () => { state.keys = {}; state.touch = {}; });
 const rotateClose = $('rotate-close');
 if (rotateClose) rotateClose.addEventListener('click', () => $('rotate-tip').classList.add('dismissed'));
 
-document.querySelectorAll('.ctrl-btn').forEach(btn => {
+document.querySelectorAll('.ctrl-btn, .race-btn').forEach(btn => {
   const key = btn.dataset.key;
   const on = e => {
     e.preventDefault();
@@ -902,7 +933,21 @@ document.querySelectorAll('.ctrl-btn').forEach(btn => {
   btn.addEventListener('lostpointercapture', off);
 });
 
+$('rotate-go').addEventListener('click', async () => {
+  sfx.tap();
+  await lockLandscape();
+  setTimeout(checkRotateGate, 350);
+});
+$('rotate-stay').addEventListener('click', () => {
+  sfx.tap();
+  state.portraitOK = true;
+  $('rotate-gate').classList.remove('show');
+  requestAnimationFrame(fitArena);
+});
+
 /* ---------------- 启动 ---------------- */
+$('version-tag-page').textContent = 'v' + VERSION;
+$('version-tag-arena').textContent = 'v' + VERSION;
 updateDemoLabel();
 setLevel(0, false);
 showModal(levels[0].intro);

@@ -44,6 +44,11 @@ body{
 }
 .chip:hover{border-color:#3a506c;color:var(--text)}
 .chip.active{border-color:rgba(56,214,198,.55);color:var(--cyan);background:rgba(56,214,198,.09)}
+.version-tag{
+  align-self:center;font-size:11px;font-weight:800;letter-spacing:.5px;
+  color:var(--amber);border:1px solid rgba(255,180,84,.35);
+  background:rgba(255,180,84,.08);border-radius:7px;padding:5px 8px;white-space:nowrap
+}
 
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -268,24 +273,29 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   .rotate-tip{display:none!important}
 }
 
-/* ---------- 沉浸训练场 ---------- */
+/* ---------- 竞赛模式 ---------- */
 .chip.primary{
   border-color:rgba(56,214,198,.6);font-weight:700;color:var(--cyan);
   background:linear-gradient(135deg,rgba(56,214,198,.24),rgba(56,214,198,.07))
 }
-.arena{display:none;position:fixed;inset:0;z-index:200;background:#070c15;flex-direction:column;overflow:hidden}
-.arena.on{display:flex}
-body.arena-mode{overflow:hidden}
+.race-entry{font-size:14px!important;padding:10px 16px!important;box-shadow:0 8px 24px rgba(56,214,198,.18)}
+.race-entry small{font-size:10px;opacity:.7;font-weight:500;margin-left:4px}
+.arena{display:none;position:fixed;inset:0;z-index:200;background:#070c15;overflow:hidden}
+.arena.on{display:block}
+body.arena-mode,body.race-mode{overflow:hidden}
 .arena-bar{
-  height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:8px 14px;background:rgba(12,19,31,.96);border-bottom:1px solid var(--line)
+  position:absolute;left:0;right:0;top:0;z-index:12;height:52px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 14px;background:linear-gradient(180deg,rgba(6,11,20,.94),rgba(6,11,20,.55) 70%,transparent);
+  pointer-events:none
 }
+.arena-bar>*{pointer-events:auto}
 .arena-title{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .arena-logo{
   width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
-  background:linear-gradient(145deg,var(--cyan),#1a9d96);color:#06231f;font-weight:900;font-size:15px
+  background:linear-gradient(145deg,var(--amber),#e98a2c);color:#221300;font-weight:900;font-size:15px
 }
-.arena-name{font-size:13px;font-weight:700}
+.arena-name{font-size:13px;font-weight:800;letter-spacing:.5px}
 .arena-tabs{display:flex;gap:6px}
 .arena-tab{
   position:relative;min-width:52px;padding:7px 10px 12px;border-radius:9px;
@@ -297,37 +307,77 @@ body.arena-mode{overflow:hidden}
   position:absolute;left:0;right:0;bottom:3px;font-style:normal;
   font-size:9px;color:var(--amber);letter-spacing:1px;text-align:center
 }
-.arena-tab.active{background:linear-gradient(135deg,var(--cyan),#24b0a5);color:#06231f;border-color:transparent;font-weight:800}
-.arena-tab.active i{color:#06231f}
+.arena-tab.active{background:linear-gradient(135deg,var(--amber),#e98a2c);color:#221300;border-color:transparent;font-weight:800}
+.arena-tab.active i{color:#221300}
 .arena-meta{display:flex;align-items:center;gap:6px}
-.arena-rank{font-size:12px;color:var(--amber);font-weight:700;white-space:nowrap;padding-right:4px}
+.arena-rank{font-size:12px;color:var(--amber);font-weight:800;white-space:nowrap;padding-right:4px}
 .arena-icon{
   width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
-  background:var(--panel);color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center
+  background:rgba(20,31,48,.9);color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center
 }
 .arena-icon.exit{border-color:rgba(255,107,114,.45);color:var(--red)}
 .arena-icon.off{opacity:.45}
-.arena-body{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.arena-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
 .arena-body .stage-col{
   width:100%;height:100%;display:flex;flex-direction:column;min-height:0;max-width:none;
-  align-items:center;justify-content:center;gap:6px
+  align-items:center;justify-content:center
 }
 .arena-body .stage{
   flex:0 0 auto;min-height:0;position:relative;
   background:transparent;border:0;box-shadow:none;border-radius:0
 }
 .arena-body #game{
-  max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;
-  box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.5)
+  max-width:100%;max-height:100%;width:auto;height:auto;border-radius:0;
+  box-shadow:0 0 0 1px var(--line)
 }
-.arena-body .controls{
-  flex:0 0 auto;margin:0;width:min(100%,760px);padding:10px 12px;
-  background:rgba(16,26,41,.85);border-color:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-radius:12px
+.arena-body .controls{display:none!important}
+.arena-mode .hud{top:58px}
+.arena-mode .stage-badge{top:58px}
+.race-mode .overlay{position:fixed;inset:0;z-index:40;border-radius:0;padding:20px}
+.race-mode .modal{max-height:90vh}
+
+/* 赛车式左右操作区：整个屏幕都是操作区，按钮悬浮在画面两侧 */
+.race-controls{position:absolute;inset:0;z-index:10;pointer-events:none}
+.race-pad{
+  position:absolute;bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;
+  pointer-events:auto;user-select:none;-webkit-user-select:none
 }
-.arena-foot{
-  flex:0 0 auto;height:26px;display:flex;justify-content:space-between;align-items:center;
-  padding:0 16px;font-size:11px;color:var(--muted);background:rgba(12,19,31,.96)
+.race-left{left:max(16px,env(safe-area-inset-left))}
+.race-right{right:max(16px,env(safe-area-inset-right))}
+.race-btn{
+  width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.16);background:rgba(12,20,33,.72);backdrop-filter:blur(8px);
+  color:var(--text);font-size:24px;font-weight:900;line-height:1;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;transition:transform .08s,background .12s
 }
+.race-btn small{font-size:10px;font-weight:600;color:var(--muted);margin-top:4px}
+.race-btn.steer{width:82px;height:82px;border-color:rgba(105,168,255,.45);color:#bcd4ff}
+.race-btn.center{width:52px;height:52px;font-size:19px;border-color:rgba(56,214,198,.45);color:var(--cyan)}
+.race-btn.fwd{width:82px;height:82px;border-color:rgba(95,211,154,.5);color:var(--green);background:rgba(18,54,42,.78)}
+.race-btn.rev{border-color:rgba(255,180,84,.5);color:var(--amber)}
+.race-btn.brake{width:54px;height:54px;font-size:17px;border-color:rgba(255,107,114,.5);color:var(--red)}
+.race-btn:active,.race-btn.pressed{transform:translateY(2px) scale(.96);background:rgba(44,66,94,.92)}
+.race-readout{
+  position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  display:flex;align-items:baseline;gap:6px;padding:7px 14px;border-radius:999px;
+  background:rgba(10,16,28,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);
+  color:var(--muted);font-size:11px;pointer-events:auto
+}
+.race-readout span{font-weight:900;color:var(--amber);font-size:13px;min-width:20px;text-align:center}
+.race-readout b{font-size:18px;color:var(--cyan);font-variant-numeric:tabular-nums}
+
+/* 横屏引导 */
+.rotate-gate{display:none;position:absolute;inset:0;z-index:30;background:rgba(5,9,16,.9);place-items:center;padding:20px}
+.rotate-gate.show{display:grid}
+.rotate-card{
+  width:min(420px,100%);text-align:center;background:linear-gradient(160deg,var(--panel),#101a29);
+  border:1px solid #2c3d55;border-radius:18px;padding:26px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6)
+}
+.rotate-icon{font-size:40px;margin-bottom:8px}
+.rotate-card h2{margin:0 0 10px;font-size:22px}
+.rotate-card p{margin:0;color:#c9d5e6;font-size:14px;line-height:1.75}
+.rotate-actions{display:flex;gap:10px;margin-top:20px}
+.rotate-actions .modal-btn{flex:1;min-width:0}
 .result-stars{
   text-align:center;font-size:38px;letter-spacing:8px;color:var(--amber);margin:6px 0 12px;
   text-shadow:0 0 20px rgba(255,180,84,.5);animation:starPop .5s ease-out
@@ -339,20 +389,41 @@ body.arena-mode{overflow:hidden}
 .result-grid b{font-size:17px;color:var(--cyan)}
 .result-rank{text-align:center;font-size:13px;color:var(--amber);margin-bottom:10px}
 @media(max-width:700px){
-  .arena-bar{height:auto;flex-wrap:wrap;gap:6px;padding:7px 8px}
+  .arena-bar{height:44px;flex-wrap:nowrap;gap:6px;padding:6px 8px}
   .arena-name{display:none}
-  .arena-tabs{order:3;width:100%;justify-content:space-between}
-  .arena-tab{flex:1;min-width:0}
-  .arena-rank{font-size:11px}
-  .arena-icon{width:32px;height:32px}
-  .arena-body{padding:5px}
-  .arena-body .controls{padding:8px;gap:6px}
-  .arena-body .ctrl-btn{height:54px}
-  .arena-foot{font-size:10px;padding:0 10px}
+  .arena-title .version-tag{display:none}
+  .arena-tabs{order:0;width:auto;flex:1;justify-content:center;gap:4px}
+  .arena-tab{min-width:0;flex:1;padding:6px 6px 10px}
+  .arena-rank{font-size:10px;padding-right:0}
+  .arena-icon{width:30px;height:30px;font-size:13px}
+  .arena-mode .hud{top:48px;left:8px}
+  .arena-mode .stage-badge{top:48px}
+  .race-pad{bottom:max(10px,env(safe-area-inset-bottom));gap:6px}
+  .race-left{left:max(8px,env(safe-area-inset-left))}
+  .race-right{right:max(8px,env(safe-area-inset-right))}
+  .race-btn{width:56px;height:56px;font-size:20px}
+  .race-btn.steer,.race-btn.fwd{width:70px;height:70px}
+  .race-btn.center{width:44px;height:44px;font-size:17px}
+  .race-btn.brake{width:46px;height:46px;font-size:15px}
+  .race-btn small{font-size:8px;margin-top:2px}
+  .race-readout{bottom:max(8px,env(safe-area-inset-bottom));padding:5px 10px}
+  .race-readout b{font-size:15px}
   .result-stars{font-size:32px}
 }
+@media(max-width:700px) and (orientation:portrait){
+  .arena-bar{flex-wrap:wrap;height:auto}
+  .arena-tabs{order:3;width:100%}
+  .arena-rank{font-size:10px}
+  .race-btn,.race-btn.steer,.race-btn.fwd{width:58px;height:58px}
+  .race-btn.center,.race-btn.brake{width:44px;height:44px}
+  .race-readout{display:none}
+}
 @media(max-width:700px) and (orientation:landscape){
-  .arena-bar{height:42px;flex-wrap:nowrap}
-  .arena-tabs{order:0;width:auto;flex:1;justify-content:center}
-  .arena-foot{display:none}
+  .arena-bar{height:40px}
+  .arena-mode .hud{top:44px}
+  .arena-mode .stage-badge{top:44px}
+  .race-btn{width:52px;height:52px;font-size:18px}
+  .race-btn.steer,.race-btn.fwd{width:66px;height:66px}
+  .race-btn.center{width:42px;height:42px}
+  .race-btn.brake{width:44px;height:44px}
 }
