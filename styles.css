@@ -12,8 +12,15 @@
   --green:#5fd39a;
   --shadow:0 18px 50px rgba(0,0,0,.35);
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;
+  /* manipulation = 允许正常滚动，但禁止双击缩放与捏合缩放 */
+  touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  overscroll-behavior:none
+}
 body{
   background:
     radial-gradient(900px 500px at 12% -10%,rgba(56,214,198,.10),transparent 60%),
@@ -23,8 +30,11 @@ body{
   font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
-  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none
 }
+button,a,.tab,.chip,.arena-tab,.arena-icon,.result-btn{touch-action:manipulation}
+.modal,.tabs{touch-action:pan-x pan-y}
 .app{max-width:1560px;margin:0 auto;padding:22px 26px 40px}
 
 /* ---------- top bar ---------- */

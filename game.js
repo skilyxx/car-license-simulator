@@ -945,6 +945,50 @@ $('rotate-stay').addEventListener('click', () => {
   requestAnimationFrame(fitArena);
 });
 
+/* ---------------- 移动端手势保护：杜绝误触缩放 ---------------- */
+(function preventZoom() {
+  // iOS Safari 原生捏合手势（Chrome 无此事件）
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => {
+    document.addEventListener(type, e => e.preventDefault(), { passive: false });
+  });
+  // 双指触摸一律拦截
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  // 快速连点被识别成双击缩放：拦截第二次 tap 与 dblclick
+  let lastTap = 0, lastX = 0, lastY = 0;
+  document.addEventListener('touchend', e => {
+    if (e.touches.length) return;
+    const t = e.changedTouches[0]; if (!t) return;
+    const now = Date.now();
+    if (now - lastTap < 350 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 30) {
+      e.preventDefault();
+    }
+    lastTap = now; lastX = t.clientX; lastY = t.clientY;
+  }, { passive: false });
+  document.addEventListener('dblclick', e => {
+    if (!e.target.closest || !e.target.closest('input, textarea, [contenteditable="true"]')) e.preventDefault();
+  });
+  // 兜底：iOS 会忽略 user-scalable=no，若已放大则临时改写 viewport 强制复位
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (window.visualViewport && meta) {
+    const original = meta.getAttribute('content');
+    let fixing = false;
+    window.visualViewport.addEventListener('resize', () => {
+      if (window.visualViewport.scale <= 1.01 || fixing) return;
+      fixing = true;
+      meta.setAttribute('content', original.replace(/user-scalable\s*=\s*no/i, 'user-scalable=yes'));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        meta.setAttribute('content', original);
+        fixing = false;
+      }));
+    });
+  }
+})();
+
 /* ---------------- 启动 ---------------- */
 $('version-tag-page').textContent = 'v' + VERSION;
 $('version-tag-arena').textContent = 'v' + VERSION;
