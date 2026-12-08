@@ -206,13 +206,23 @@ def main():
         verify(args.verify, args.version)
         return
     version = read_version()
-    print("[1/3] 版本 %s，同步网页源码到 app/www" % version)
+    print("[1/3] 版本 %s，同步网页源码与图标" % version)
     dest = os.path.join(APP, "www")
     os.makedirs(dest, exist_ok=True)
     for rel in WEB_FILES:
         src = os.path.join(ROOT, rel)
         dst = os.path.join(dest, *rel.split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+    # app/ui/images 的图标与已入库的 ICON*.PNG 内容一致。
+    # CI 干净 checkout 不带这两个生成物，必须从入库图标补齐，避免依赖本地未跟踪文件。
+    images = os.path.join(APP, "ui", "images")
+    os.makedirs(images, exist_ok=True)
+    for src_name, dst_name in (("ICON_256.PNG", "icon_256.png"), ("ICON.PNG", "icon_64.png")):
+        src = os.path.join(SRC, src_name)
+        dst = os.path.join(images, dst_name)
+        if not os.path.isfile(src):
+            fail("缺少入库图标：" + src)
         shutil.copyfile(src, dst)
     out = os.path.join(DIST, "subject2lab-v%s-nosign.fpk" % version)
     print("[2/3] 生成 fpk：%s" % out)
