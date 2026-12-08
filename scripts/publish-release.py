@@ -168,28 +168,34 @@ def main():
         sftp.remove(token_path); sftp.close(); c.close()
         fail("无法读取 upload_url：%s" % upload_url[:200])
 
-    # 上传资产
+    # 已存在的资产跳过，避免重复上传同名文件
+    existing = set(run("jq -r '.assets[].name' %s/release.json" % REMOTE_DIR)[0].splitlines())
+    if existing:
+        print("  Release 已有资产：%s" % ", ".join(sorted(existing)))
+
+    # 上传资产：代理对大文件偶发断流，逐项自动重试
     for local, name, size in assets:
+        if name in existing:
+            print("  跳过已存在：%s" % name)
+            continue
         remote = posixpath.join(REMOTE_DIR, name)
-        with open(local, "rb") as f:
-            with sftp.open(remote, "wb") as g:
-                while True:
-                    chunk = f.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    g.write(chunk)
+        sftp.put(local, remote)
         print("  上传 %s (%.1f MB) ..." % (name, size / 1048576.0), end="", flush=True)
         out, err = api(
-            'curl -x %s -sS -X POST -o %s/up.json -w "%%{http_code}" --max-time 900 '
+            'for i in 1 2 3 4; do '
+            'code=$(curl -x %s -sS -X POST -o %s/up.json -w "%%{http_code}" --max-time 900 '
             '-H "Authorization: Bearer $S2_TOKEN" -H "Content-Type: application/octet-stream" '
-            '--data-binary @%s "%s?name=%s"'
-            % (PROXY, REMOTE_DIR, remote, upload_url, name), 960)
-        if out.strip() != "201":
-            print(" 失败 HTTP %s" % out.strip())
+            '--data-binary @%s "%s?name=%s"); '
+            'if [ "$code" = "201" ] && jq -e .id %s/up.json >/dev/null 2>&1; then echo "ok attempt=$i"; break; fi; '
+            'echo "attempt=$i http=$code" >&2; sleep 5; done; echo "FINAL:$code"'
+            % (PROXY, REMOTE_DIR, remote, upload_url, name, REMOTE_DIR), 1800)
+        last = out.splitlines()[-1].strip() if out.splitlines() else ""
+        if last != "FINAL:201":
+            print(" 失败 %s" % last)
             sftp.remove(token_path); sftp.close(); c.close()
-            fail("资产上传失败：%s；%s" % (name, err[:300]))
+            fail("资产上传失败：%s；%s" % (name, err[-300:]))
         print(" 完成")
-    print("[3/5] 四个资产已上传")
+    print("[3/5] 资产已全部就绪")
 
     # 复核资产列表
     api('curl -x %s -sS -o %s/verify.json --max-time 60 '

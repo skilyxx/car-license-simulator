@@ -17,6 +17,7 @@
 - 资料库总册新增《科目二物理实验室-项目全貌与多平台发布手册》。
 - 2026-12-08 同步至 GitHub Pages（`skilyxx/car-license-simulator`），线上地址 `https://skilyxx.github.io/car-license-simulator/`；`scripts/publish-github.py` 为可重复发布脚本。
 - 2026-12-08 产物策略调整：所有 `.zip` / `.fpk` / `.deb` 从源码仓库移除，统一发布到 GitHub Releases；`scripts/publish-release.py` 负责上传四个产物。Steam 构建脚本新增 Linux x64 deb 目标，并补齐 homepage / maintainer 元数据。
+- 2026-12-08 GitHub Release `v1.1.0` 已上线：`https://github.com/skilyxx/car-license-simulator/releases/tag/v1.1.0`，四个资产齐全并经公网 Range 请求验证可下载。上传脚本新增「已存在资产跳过」和断流自动重试（最多 4 次），解决 100 MB 大包经 Clash 代理上传时 curl 56 中断的问题。
 
 ## v1.1.0 — 2026-12-07
 

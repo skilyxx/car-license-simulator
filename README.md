@@ -49,7 +49,7 @@
 
 ## GitHub Releases（唯一产物渠道）
 
-**所有构建产物都不进源码仓库**，统一发布到 `https://github.com/skilyxx/car-license-simulator/releases`：
+**所有构建产物都不进源码仓库**，统一发布到 GitHub Releases。v1.1.0 已上线：`https://github.com/skilyxx/car-license-simulator/releases/tag/v1.1.0`：
 
 - `Subject2Lab-1.1.0-win-x64.zip`：Windows x64 便携版
 - `Subject2Lab-1.1.0-linux-amd64.deb`：Linux x64 Debian 包
