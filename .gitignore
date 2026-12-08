@@ -3,8 +3,10 @@ node_modules/
 .chromium/
 *.log
 
-# 本地产物（Steam 大包与工具不入库；itch zip / 飞牛 fpk 作为交付物保留）
+# 所有构建产物都不进源码仓库，统一发布到 GitHub Releases
+dist/
 steam/dist/
+fnos/dist/
 fnos/tools/
 fnos/subject2-lab/
 fnos/subject2-static/

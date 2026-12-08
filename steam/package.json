@@ -4,11 +4,13 @@
   "description": "科目二物理实验室 - Steam Edition",
   "main": "main.js",
   "author": "WorkBuddy",
+  "homepage": "https://skilyxx.github.io/car-license-simulator/",
   "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win --x64"
+    "build:win": "electron-builder --win --x64",
+    "build:linux": "electron-builder --linux --x64 --dir"
   },
   "dependencies": {},
   "devDependencies": {
@@ -41,6 +43,13 @@
       ],
       "icon": "assets/icon.ico",
       "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Game",
+      "maintainer": "skilyxx <skilyxx@users.noreply.github.com>"
     }
   }
 }

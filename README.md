@@ -47,9 +47,20 @@
 - [CHANGELOG.md](CHANGELOG.md)：版本更新记录
 - [DESIGN.md](DESIGN.md)：设计方案、交互逻辑与项目目标
 
+## GitHub Releases（唯一产物渠道）
+
+**所有构建产物都不进源码仓库**，统一发布到 `https://github.com/skilyxx/car-license-simulator/releases`：
+
+- `Subject2Lab-1.1.0-win-x64.zip`：Windows x64 便携版
+- `Subject2Lab-1.1.0-linux-amd64.deb`：Linux x64 Debian 包
+- `subject2lab-v1.1.0-nosign.fpk`：飞牛未签名测试包
+- `subject2-physics-lab-html5-v1.1.0.zip`：itch.io / Game Jolt / Newgrounds 通用 HTML5 包
+
+`GITHUB_TOKEN=<PAT> python scripts/publish-release.py` 会校验四个产物并上传到 Release；PAT 只需该仓库 Contents 读写权限，脚本不会把令牌写入仓库或资料库。
+
 ## 其他免费发布渠道
 
-`scripts/package-itch.sh` 会把网页版打包成 itch.io / Game Jolt / Newgrounds 通用的 HTML5 上传包（约 28 KB，无外部依赖）。执行后见 `dist/itch/`。
+`scripts/package-itch.sh` 会把网页版打包成 itch.io / Game Jolt / Newgrounds 通用的 HTML5 上传包（约 44 KB，无外部依赖）。执行后见 `dist/itch/`，发布走 Releases，不提交到仓库。
 
 - [ITCH_PUBLISH.md](ITCH_PUBLISH.md)：平台对比、itch.io 十分钟上架步骤、Microsoft Store / TapTap 后续路线。
 

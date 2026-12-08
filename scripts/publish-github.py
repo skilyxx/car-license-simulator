@@ -45,8 +45,7 @@ FILES = [
     # 可重复生成发布包的脚本
     "scripts/package-itch.sh", "scripts/build-fnos.sh",
     "scripts/init-fnos-signing.sh", "scripts/publish-github.py",
-    # itch.io 成品包（小，便于直接下载）
-    "dist/itch/subject2-physics-lab-html5-v1.1.0.zip",
+    "scripts/publish-release.py", "scripts/build-deb.py",
     # Steam 桌面封装（不含 node_modules / dist 大文件）
     "steam/main.js", "steam/preload.js", "steam/package.json",
     "steam/package-lock.json", "steam/steam_appid.txt",
@@ -72,6 +71,10 @@ FILES = [
     "fnos/subject2lab/cmd/uninstall_init", "fnos/subject2lab/cmd/uninstall_callback",
     "fnos/subject2lab/cmd/config_init", "fnos/subject2lab/cmd/config_callback",
     "fnos/subject2lab/wizard/.gitkeep",
+]
+# 构建产物一律走 Releases，不进仓库；旧的已跟踪产物需从索引移除
+DROP_FROM_INDEX = [
+    "dist/itch/subject2-physics-lab-html5-v1.1.0.zip",
     "fnos/dist/subject2lab-v1.1.0-nosign.fpk",
 ]
 
@@ -173,8 +176,10 @@ def main():
     sftp.close()
     print("[4/6] 白名单文件已同步到远端工作区")
 
-    # 提交与推送
+    # 提交与推送：先把历史误入库的产物从索引移除
     pushed = True
+    drop = " ".join(DROP_FROM_INDEX)
+    run("cd %s && git rm --cached --ignore-unmatch %s" % (REMOTE, drop))
     out, err = run("cd %s && git add -A" % REMOTE)
     out, err = run("cd %s && git diff --cached --quiet; echo RC=$?" % REMOTE)
     if "RC=0" in out:
