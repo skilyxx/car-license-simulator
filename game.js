@@ -10,7 +10,7 @@
      dtheta/dt = v*tan(delta) / L
    ============================================================ */
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PX = 30;                       // 每米像素
 const CW = 1000, CH = 640;
 // 画布按 CSS 等比缩小到手机宽度，画面内文字要反向放大才能保持可读
@@ -874,7 +874,11 @@ if (lobbyEl) {
       const c = lobbyEl.querySelector('.l-content'); if (c) c.scrollTop = 0;
     } else if (act === 'levels') {
       setLobbyNav('levels');
-      const t = lobbyEl.querySelector('.l-section-title'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const c = lobbyEl.querySelector('.l-content'); if (c) c.scrollTop = c.scrollHeight;
+      const t = lobbyEl.querySelector('.l-section-title'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const grid = lobbyEl.querySelector('.l-levels');
+      if (grid) { grid.classList.add('flash'); setTimeout(() => grid.classList.remove('flash'), 900); }
+      toast('已定位到经典初级场四大关卡，点卡片即可开始', 'good');
     } else if (act === 'race') {
       startFromLobby(state.index, { intro: false });
     } else if (act === 'incident') {
@@ -894,7 +898,7 @@ if (lobbyEl) {
          <p>${got.length ? got.map(k => '🏆 ' + ACHIEVEMENTS[k]).join('<br>') : '还没有解锁成就。第一关开起来就能拿到「初次上路」和「角度实验家」。'}</p>`);
     } else if (act === 'more') {
       lobbyDialog('关于', '更多内容',
-        `<p>版本 v2.1.0 · WebGL2 三维视角 + WASM 物理内核。</p>
+        `<p>版本 v2.2.0 · WebGL2 三维视角 + WASM 物理内核。</p>
          <p>「实战处置」模块有 12 个真实路况险情与保险自费计算器；「转向实验台」可以固定转角看车尾画圆。</p>
          <p>全部资源离线可用，成绩只保存在本机，不上传。</p>`);
     }
@@ -909,11 +913,7 @@ if (lobbyEl) {
     b.title = state.soundOn ? '音效已开' : '音效已关';
     if (state.soundOn) sfx.tap();
   });
-  $('lobby-view').addEventListener('click', () => {
-    cycleView();
-    const v = VIEWS.find(x => x.id === state.viewMode);
-    $('lobby-view').textContent = v && v.id === 'top' ? '▦' : '🎥';
-  });
+  $('lobby-view').addEventListener('click', cycleView);
 }
 
 window.addEventListener('resize', () => { fitArena(); checkRotateGate(); });
@@ -1146,6 +1146,15 @@ function setPhysics(on) {
   ab.textContent = state.showPhysics ? '◎' : '◌';
 }
 /* 视角切换：俯视教学 → 追尾视角 → 第一人称，循环切换 */
+function syncViewUI() {
+  const v = VIEWS.find(x => x.id === state.viewMode) || VIEWS[1];
+  const bv = $('btn-view'); if (bv) bv.textContent = '🎥 ' + v.label + '（V 切换）';
+  const ab = $('arena-view');
+  if (ab) { ab.textContent = v.icon; ab.title = '当前视角：' + v.label + '（按 V 切换）'; ab.classList.toggle('view-3d', v.id !== 'top'); }
+  const lv = $('lobby-view-label'); if (lv) lv.textContent = v.label;
+  const lo = $('lobby-view'); if (lo) lo.title = '当前视角：' + v.label + '（点击或按 V 切换）';
+  const r = getRenderer(); if (r) r.setView(v.id);
+}
 function cycleView() {
   const r = getRenderer();
   if (!r) { toast('当前环境不支持 WebGL2，已保持俯视教学视角', 'bad'); return; }
@@ -1153,11 +1162,8 @@ function cycleView() {
   const v = VIEWS[(i + 1) % VIEWS.length];
   state.viewMode = v.id;
   r.setView(v.id);
-  $('btn-view').textContent = '🎥 ' + v.label;
-  const ab = $('arena-view');
-  ab.textContent = v.icon;
-  ab.classList.toggle('view-3d', v.id !== 'top');
-  toast('视角：' + v.label + (v.id === 'top' ? ' · 教学叠加层可见' : ' · WebGL2 实时渲染'), 'good');
+  syncViewUI();
+  toast('视角：' + v.label + (v.id === 'top' ? ' · 教学叠加层可见' : ' · WebGL2 实时渲染') + ' · 按 V 可继续切换', 'good');
 }
 $('btn-view').addEventListener('click', () => { sfx.tap(); cycleView(); });
 $('arena-view').addEventListener('click', () => { sfx.tap(); cycleView(); });
@@ -1308,15 +1314,7 @@ const params = new URLSearchParams(location.search);
 const initialLevel = Math.max(0, Math.min(levels.length - 1, parseInt(params.get('level') || '0', 10) || 0));
 const skipIntro = params.get('skip') === '1';
 
-(function initViewUI() {
-  const v = VIEWS.find(x => x.id === state.viewMode);
-  if ($('btn-view')) $('btn-view').textContent = '🎥 ' + v.label;
-  const ab = $('arena-view');
-  if (ab) { ab.textContent = v.icon; ab.classList.toggle('view-3d', v.id !== 'top'); }
-  if ($('lobby-view')) $('lobby-view').textContent = v.id === 'top' ? '▦' : '🎥';
-  const r = getRenderer();
-  if (r) r.setView(state.viewMode);
-})();
+syncViewUI();
 
 $('version-tag-page').textContent = 'v' + VERSION;
 $('version-tag-arena').textContent = 'v' + VERSION;

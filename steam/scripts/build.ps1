@@ -57,7 +57,7 @@ try {
   Write-Host "[8/9] 打包 Linux x64 解包目录并组装 deb"
   & npm run build:linux
   if ($LASTEXITCODE -ne 0) { Fail 'Linux 解包目录构建失败' }
-  & python (Join-Path $WebRoot 'scripts\build-deb.py')
+  & python (Join-Path $WebRoot 'scripts\build-deb-local.py')
   if ($LASTEXITCODE -ne 0) { Fail 'deb 组装失败' }
 } finally { Pop-Location }
 

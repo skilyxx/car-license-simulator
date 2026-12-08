@@ -19,13 +19,14 @@ echo "[1/9] 预检工具链"
 command -v node >/dev/null 2>&1 || fail "未找到 node"
 command -v npm >/dev/null 2>&1 || fail "未找到 npm"
 [[ "$APPID" =~ ^[0-9]+$ ]] || fail "STEAM_APPID 必须是数字，当前为：$APPID"
-for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js; do
+for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js assets/NotoSansSC-subset.woff2 assets/OFL.txt; do
   [[ -f "$WEB_ROOT/$f" ]] || fail "网页源文件缺失：$WEB_ROOT/$f"
 done
 
 echo "[2/9] 同步网页源码到 Steam 工程"
-mkdir -p "$STEAM_ROOT/web"
+mkdir -p "$STEAM_ROOT/web" "$STEAM_ROOT/web/assets"
 cp "$WEB_ROOT/index.html" "$WEB_ROOT/styles.css" "$WEB_ROOT/game.js" "$WEB_ROOT/render3d.js" "$WEB_ROOT/physics-wasm.js" "$WEB_ROOT/incidents.html" "$WEB_ROOT/incidents.css" "$WEB_ROOT/incidents.js" "$STEAM_ROOT/web/"
+cp "$WEB_ROOT/assets/NotoSansSC-subset.woff2" "$WEB_ROOT/assets/OFL.txt" "$STEAM_ROOT/web/assets/"
 
 echo "[3/9] 写入 AppID（测试默认 480）"
 printf '%s\n' "$APPID" > "$STEAM_ROOT/steam_appid.txt"
@@ -47,7 +48,7 @@ npm run build:win || fail "Windows 包构建失败"
 
 echo "[8/9] 打包 Linux x64 解包目录并组装 deb"
 npm run build:linux || fail "Linux 解包目录构建失败"
-python "$WEB_ROOT/scripts/build-deb.py" || fail "deb 组装失败"
+python "$WEB_ROOT/scripts/build-deb-local.py" || fail "deb 组装失败"
 
 echo "[9/9] 校验产物"
 EXE="$(find "$STEAM_ROOT/dist/win-unpacked" -maxdepth 1 -iname '*.exe' -print -quit 2>/dev/null || true)"

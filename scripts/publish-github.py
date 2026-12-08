@@ -39,13 +39,17 @@ FILES = [
     # 网页游戏本体（GitHub Pages 直接服务这些文件）
     "index.html", "styles.css", "game.js", "render3d.js", "physics-wasm.js",
     "incidents.html", "incidents.css", "incidents.js",
+    "assets/NotoSansSC-subset.woff2", "assets/OFL.txt",
     ".gitignore",
     "README.md", "CHANGELOG.md", "DESIGN.md",
-    "ITCH_PUBLISH.md", "FNOS_PUBLISH.md",
+    "ITCH_PUBLISH.md", "FNOS_PUBLISH.md", "CI_RELEASE.md",
+    # GitHub Actions 自动发版流水线
+    ".github/workflows/release.yml",
     # 可重复生成发布包的脚本
-    "scripts/package-itch.sh", "scripts/build-fnos.sh",
-    "scripts/init-fnos-signing.sh", "scripts/publish-github.py",
-    "scripts/publish-release.py", "scripts/build-deb.py", "scripts/make-physics-wasm.py",
+    "scripts/package-itch.sh", "scripts/build-fnos.sh", "scripts/build-fnos.py",
+    "scripts/init-fnos-signing.sh", "scripts/publish-github.py", "scripts/tag-release.py",
+    "scripts/publish-release.py", "scripts/build-deb.py", "scripts/build-deb-local.py",
+    "scripts/make-physics-wasm.py", "scripts/make-font-subset.py",
     # Steam 桌面封装（不含 node_modules / dist 大文件）
     "steam/main.js", "steam/preload.js", "steam/package.json",
     "steam/package-lock.json", "steam/steam_appid.txt",
@@ -54,7 +58,7 @@ FILES = [
     "steam/scripts/build.sh", "steam/scripts/build.ps1",
     "steam/scripts/upload.sh", "steam/scripts/upload.ps1",
     "steam/scripts/app_build.vdf.template", "steam/scripts/capture-assets.js",
-    "steam/scripts/capture-lobby.js",
+    "steam/scripts/capture-lobby.js", "steam/scripts/diagnose-ui.js",
     # 飞牛应用工程（正式工程目录，排除模板/工具/系统杂项）
     "fnos/scripts/make-icons.js",
     "fnos/subject2lab/manifest",
@@ -62,6 +66,7 @@ FILES = [
     "fnos/subject2lab/app/server.py", "fnos/subject2lab/app/ui/config",
     "fnos/subject2lab/ICON.PNG", "fnos/subject2lab/ICON_256.PNG",
     "fnos/subject2lab/app/www/index.html", "fnos/subject2lab/app/www/styles.css",
+    "fnos/subject2lab/app/www/assets/NotoSansSC-subset.woff2", "fnos/subject2lab/app/www/assets/OFL.txt",
     "fnos/subject2lab/app/www/game.js",
     "fnos/subject2lab/app/www/render3d.js",
     "fnos/subject2lab/app/www/physics-wasm.js",
@@ -83,7 +88,7 @@ DROP_FROM_INDEX = [
     "fnos/dist/subject2lab-v2.0.0-nosign.fpk",
 ]
 
-BINARY_EXT = (".png", ".ico", ".zip", ".fpk")
+BINARY_EXT = (".png", ".ico", ".zip", ".fpk", ".woff2", ".woff", ".ttf")
 
 
 def fail(msg):
@@ -127,7 +132,7 @@ def local_checks():
 
 
 def main():
-    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v2.1.0: full-screen game lobby and mode entrance"
+    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v2.2.0: full-screen game lobby and mode entrance"
     local_checks()
     host, user, password = load_credentials()
 

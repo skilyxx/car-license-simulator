@@ -17,7 +17,7 @@ fail() { echo "构建失败：$1" >&2; exit 1; }
 
 echo "[1/7] 预检"
 [[ -n "$PY" ]] || fail "未找到 Python"
-for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js; do
+for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js assets/NotoSansSC-subset.woff2 assets/OFL.txt; do
   [[ -f "$ROOT/$f" ]] || fail "网页源文件缺失：$ROOT/$f"
 done
 VERSION="$(grep -oE "const VERSION = '[0-9]+(\.[0-9]+)+'" "$ROOT/game.js" | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)"
@@ -35,6 +35,8 @@ fi
 echo "[3/7] 同步网页源码并更新 manifest"
 mkdir -p "$APP/app/www" "$DIST"
 cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/game.js" "$ROOT/render3d.js" "$ROOT/physics-wasm.js" "$ROOT/incidents.html" "$ROOT/incidents.css" "$ROOT/incidents.js" "$APP/app/www/"
+mkdir -p "$APP/app/www/assets"
+cp "$ROOT/assets/NotoSansSC-subset.woff2" "$ROOT/assets/OFL.txt" "$APP/app/www/assets/"
 "$PY" - "$APP/manifest" "$VERSION" <<'PY'
 import re, sys
 path, version = sys.argv[1], sys.argv[2]

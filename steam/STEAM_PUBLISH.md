@@ -1,4 +1,4 @@
-# Steam 上架操作手册（从零开始 · 免费版 v2.1.0）
+# Steam 上架操作手册（从零开始 · 免费版 v2.2.0）
 
 这份文档写给还没有 Steamworks 账号的你。按顺序做完即可把游戏送上 Steam。**技术包已经备好，你只需要完成账号手续、商店页填写和一次构建上传。**
 
@@ -55,7 +55,7 @@ $env:STEAM_APPID = "你的AppID"
 
 产物在 `steam/dist/`：
 - `win-unpacked/`：本地试玩用。
-- `Subject2Lab-2.1.0-x64.zip`：备份/分发用。
+- `Subject2Lab-2.2.0-x64.zip`：备份/分发用。
 
 **先双击 `win-unpacked` 里的 exe 试玩一遍**，确认能开始游戏、能退出、存档正常。
 

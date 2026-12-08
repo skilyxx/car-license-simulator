@@ -1,0 +1,228 @@
+name: Release
+
+# 推送 v* 标签即自动发版：云端构建四个产物并用内置 GITHUB_TOKEN 创建 Release。
+# 不需要 PAT、跳板机或本机上传；源码推送到 main 由仓库 Pages 设置自动部署。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: 版本一致性校验
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 校验 tag 与源码版本一致
+        id: v
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          GAME="$(grep -oE "const VERSION = '[0-9]+(\.[0-9]+)+'" game.js | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)"
+          PKG="$(node -p "require('./steam/package.json').version")"
+          MANIFEST="$(grep -E '^version' fnos/subject2lab/manifest | head -1 | sed 's/.*=[[:space:]]*//')"
+          echo "tag=$TAG  game.js=$GAME  package.json=$PKG  manifest=$MANIFEST"
+          if [[ "$VERSION" != "$GAME" || "$VERSION" != "$PKG" || "$VERSION" != "$MANIFEST" ]]; then
+            echo "::error::标签版本与源码版本不一致，拒绝发版" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  html5:
+    name: 构建 HTML5 zip
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 打包
+        run: bash scripts/package-itch.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html5
+          path: dist/itch/subject2-physics-lab-html5-v${{ needs.check.outputs.version }}.zip
+          if-no-files-found: error
+
+  fnos:
+    name: 构建飞牛 fpk
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 打包（纯 Python，无 fnpack.exe 依赖）
+        run: python scripts/build-fnos.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fnos
+          path: fnos/dist/subject2lab-v${{ needs.check.outputs.version }}-nosign.fpk
+          if-no-files-found: error
+
+  windows:
+    name: 构建 Windows x64 zip
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 同步网页源码到 Steam 工程
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p steam/web/assets
+          cp index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js steam/web/
+          cp assets/NotoSansSC-subset.woff2 assets/OFL.txt steam/web/assets/
+          printf '%s\n' 480 > steam/steam_appid.txt
+      - name: npm install + electron-builder
+        shell: bash
+        working-directory: steam
+        env:
+          ELECTRON_RUN_AS_NODE: ''
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx electron-builder --win --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: steam/dist/Subject2Lab-${{ needs.check.outputs.version }}-x64.zip
+          if-no-files-found: error
+
+  linux:
+    name: 构建 Linux deb
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 同步网页源码到 Steam 工程
+        run: |
+          set -euo pipefail
+          mkdir -p steam/web/assets
+          cp index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js steam/web/
+          cp assets/NotoSansSC-subset.woff2 assets/OFL.txt steam/web/assets/
+          printf '%s\n' 480 > steam/steam_appid.txt
+      - name: npm install + electron-builder --dir
+        working-directory: steam
+        env:
+          ELECTRON_RUN_AS_NODE: ''
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx electron-builder --linux --x64 --dir
+      - name: 组装 deb（纯 Python）
+        run: python scripts/build-deb-local.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: steam/dist/Subject2Lab-${{ needs.check.outputs.version }}-linux-amd64.deb
+          if-no-files-found: error
+
+  release:
+    name: 创建 GitHub Release
+    needs: [check, html5, fnos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-all
+      - name: 汇总产物并复核
+        id: assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          V="${{ needs.check.outputs.version }}"
+          mkdir -p release-assets
+          cp dist-all/html5/subject2-physics-lab-html5-v${V}.zip release-assets/
+          cp dist-all/fnos/subject2lab-v${V}-nosign.fpk release-assets/
+          cp dist-all/windows/Subject2Lab-${V}-x64.zip release-assets/Subject2Lab-${V}-win-x64.zip
+          cp dist-all/linux/Subject2Lab-${V}-linux-amd64.deb release-assets/
+          echo "资产列表：" && ls -lh release-assets/
+          COUNT="$(find release-assets -maxdepth 1 -type f | wc -l)"
+          [[ "$COUNT" -eq 4 ]] || { echo "::error::资产数量应为 4，实际 $COUNT" >&2; exit 1; }
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+      - name: 生成 Release 说明
+        shell: bash
+        run: |
+          set -euo pipefail
+          V="${{ needs.check.outputs.version }}"
+          python - "$V" <<'PY' > release-body.md
+          import sys
+          version = sys.argv[1]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          marker = "## v" + version
+          start = text.find(marker)
+          if start < 0:
+              body = "科目二物理实验室 v" + version
+          else:
+              rest = text[start + len(marker):]
+              next_h = rest.find("\n## v")
+              body = rest[:next_h] if next_h > 0 else rest
+          print(("科目二物理实验室 v" + version + " —— 网页版、Steam 桌面版与飞牛 NAS 版同源。\n\n"
+                 "本次更新\n" + body.strip() + "\n\n"
+                 "资产说明\n"
+                 "- Subject2Lab-" + version + "-win-x64.zip：Windows x64 便携版\n"
+                 "- Subject2Lab-" + version + "-linux-amd64.deb：Linux x64 Debian/Ubuntu 安装包\n"
+                 "- subject2lab-v" + version + "-nosign.fpk：飞牛 fnOS 未签名应用，仅本地调试\n"
+                 "- subject2-physics-lab-html5-v" + version + ".zip：itch.io / 通用 HTML5 网页包\n\n"
+                 "在线试玩：https://skilyxx.github.io/car-license-simulator/\n"
+                 "说明：教学演示用途，真实驾驶与保险请以车辆手册、当地法规和保单为准。"))
+          PY
+          head -8 release-body.md
+      - name: 创建 Release 并上传资产
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ needs.check.outputs.version }}"
+          TAG="v${V}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，上传/覆盖资产"
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "科目二物理实验室 v${V}" \
+              --notes-file release-body.md
+          fi
+          echo "Release 地址：https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+      - name: 公网复核资产
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ needs.check.outputs.version }}"
+          gh release view "v${V}" --json assets --jq '.assets[].name' | sort
+          N="$(gh release view "v${V}" --json assets --jq '.assets | length')"
+          [[ "$N" -eq 4 ]] || { echo "::error::公网资产数应为 4，实际 $N" >&2; exit 1; }
+          echo "公网复核通过：4 个资产齐全"

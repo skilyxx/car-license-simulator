@@ -15,7 +15,7 @@ fail() { echo "打包失败：$1" >&2; exit 1; }
 echo "[1/5] 预检"
 command -v python >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1 || fail "未找到 Python（需要标准库 zipfile）"
 PY="$(command -v python || command -v python3)"
-for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js; do
+for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js assets/NotoSansSC-subset.woff2 assets/OFL.txt; do
   [[ -f "$ROOT/$f" ]] || fail "源文件缺失：$ROOT/$f"
 done
 VERSION="$(grep -oE "const VERSION = '[0-9]+(\.[0-9]+)+'" "$ROOT/game.js" | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)"
@@ -61,12 +61,19 @@ rollback() {
 }
 
 # ---------- 打包 ----------
-echo "[3/5] 生成 HTML5 包（index.html 必须位于 zip 根目录）"
+echo "[3/5] 生成 HTML5 包（index.html 必须位于 zip 根目录，字体放 assets/）"
 cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/game.js" "$ROOT/render3d.js" "$ROOT/physics-wasm.js" "$ROOT/incidents.html" "$ROOT/incidents.css" "$ROOT/incidents.js" "$STAGE/"
+mkdir -p "$STAGE/assets"
+cp "$ROOT/assets/NotoSansSC-subset.woff2" "$ROOT/assets/OFL.txt" "$STAGE/assets/"
 "$PY" - "$STAGE" "$TMPZIP" <<'PY'
 import os, sys, zipfile
 stage, out = sys.argv[1], sys.argv[2]
-files = sorted(f for f in os.listdir(stage) if os.path.isfile(os.path.join(stage, f)))
+files = []
+for dirpath, dirs, names in os.walk(stage):
+    dirs.sort()
+    for n in sorted(names):
+        files.append(os.path.relpath(os.path.join(dirpath, n), stage).replace(os.sep, '/'))
+files.sort()
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in files:
         z.write(os.path.join(stage, f), f)
@@ -78,14 +85,15 @@ echo "[4/5] 校验产物"
 if ! "$PY" - "$TMPZIP" <<'PY'
 import sys, zipfile
 path = sys.argv[1]
-required = {'index.html', 'game.js', 'styles.css', 'render3d.js', 'physics-wasm.js', 'incidents.html', 'incidents.css', 'incidents.js'}
+required = {'index.html', 'game.js', 'styles.css', 'render3d.js', 'physics-wasm.js', 'incidents.html', 'incidents.css', 'incidents.js',
+            'assets/NotoSansSC-subset.woff2', 'assets/OFL.txt'}
 try:
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist())
         assert required <= names, f'缺少文件：{required - names}'
-        assert all('/' not in n and not n.startswith('\\') for n in names), 'zip 内不允许子目录或绝对路径'
+        assert all(not n.startswith('\\') and not n.startswith('/') and '..' not in n for n in names), 'zip 内不允许绝对路径或上级目录'
         assert z.testzip() is None, 'zip 校验失败'
-        for name in ('index.html', 'game.js', 'styles.css', 'render3d.js', 'physics-wasm.js', 'incidents.html', 'incidents.css', 'incidents.js'):
+        for name in required:
             assert z.getinfo(name).file_size > 0, f'{name} 为空文件'
         print('  校验通过：' + ', '.join(sorted(names)))
 except Exception as e:

@@ -11,7 +11,7 @@
 | 文件 | 作用 |
 |---|---|
 | `fnos/subject2lab/` | 完整 fnOS 应用工程（manifest、config、cmd、app/www、ui、图标） |
-| `fnos/dist/subject2lab-v2.1.0-nosign.fpk` | **未签名安装包，约 115 KB，可在飞牛「手动安装」测试** |
+| `fnos/dist/subject2lab-v2.2.0-nosign.fpk` | **未签名安装包，约 115 KB，可在飞牛「手动安装」测试** |
 | `fnos/tools/fnpack.exe` | 官方打包工具 1.3.4（Windows x86，从 static2.fnnas.com 下载） |
 | `scripts/build-fnos.sh` | 一键构建：预检 → 同步源码 → 校验 → 备份 → 打包 → 校验 |
 | `fnos/scripts/make-icons.js` | 从游戏图标生成 64/256 PNG（应用图标 + 桌面入口图标） |
@@ -30,7 +30,7 @@
 
 ## 本地安装测试（你这边，约 5 分钟）
 
-1. 把 `fnos/dist/subject2lab-v2.1.0-nosign.fpk` 复制到飞牛设备。
+1. 把 `fnos/dist/subject2lab-v2.2.0-nosign.fpk` 复制到飞牛设备。
 2. 飞牛桌面 → **应用中心 → 手动安装**，选择这个 fpk。
 3. 安装后在应用列表点「科目二物理实验室」，应该直接在桌面窗口打开游戏。
 4. 测四个关卡能否切换、触控/键盘是否可用、刷新后星级是否保留。
@@ -64,7 +64,7 @@ bash scripts/init-fnos-signing.sh
 bash scripts/build-fnos.sh
 ```
 
-脚本检测到两个文件后会自动生成签名包：`fnos/dist/subject2lab-v2.1.0-signed.fpk`。`--nosign` 包只能本地调试，**开发者中心不接受未签名包**。
+脚本检测到两个文件后会自动生成签名包：`fnos/dist/subject2lab-v2.2.0-signed.fpk`。`--nosign` 包只能本地调试，**开发者中心不接受未签名包**。
 
 ### 4. 用签名包再测一遍
 
@@ -83,7 +83,7 @@ bash scripts/build-fnos.sh
 
 ## 关键约束与踩坑
 
-- **版本必须是 X.Y.Z**：本项目 `2.1.0` 正好符合，且与 `manifest` 一致。
+- **版本必须是 X.Y.Z**：本项目 `2.2.0` 正好符合，且与 `manifest` 一致。
 - **manifest 不能照抄模板**：模板默认 `platform=x86`、`display-name` 占位符；本项目已改成 `platform=all`、真实中文名。
 - **桌面入口要改统一网关格式**：模板给的是 `type=url` + 端口，本项目已改成 `type=iframe` + `gatewayPrefix=/app/subject2lab` + `gatewaySocket=app.sock`。
 - **`install_dep_apps=python312`、`os_min_version=1.1.3100`** 是官方统一网关示例要求，别删。

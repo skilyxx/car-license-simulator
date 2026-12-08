@@ -18,7 +18,7 @@
     <div class="l-brand">
       <div class="l-logo">驾</div>
       <div>
-        <div class="l-name">科目二物理实验室 <span class="l-ver" id="lobby-ver">v2.1.0</span></div>
+        <div class="l-name">科目二物理实验室 <span class="l-ver" id="lobby-ver">v2.2.0</span></div>
         <div class="l-rank" id="lobby-rank">纯新手 · 从零看懂车辆轨迹</div>
       </div>
     </div>
@@ -26,10 +26,11 @@
       <div class="w-chip"><span class="w-icon star">★</span><b id="lobby-stars">0</b><small>/ 9 星</small></div>
       <div class="w-chip"><span class="w-icon gem">◆</span><b id="lobby-ach">0</b><small>成就</small></div>
     </div>
+    <div class="l-keyhint" id="lobby-keyhint"><span class="kh-full"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 驾驶 · <kbd>C</kbd> 回正 · <kbd>空格</kbd> 刹车 · <kbd>V</kbd> 视角 · <kbd>Esc</kbd> 返回</span><span class="kh-short"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 开车 · <kbd>C</kbd> 回正 · <kbd>空格</kbd> 刹车 · <kbd>V</kbd> 视角</span></div>
     <div class="l-topbtns">
-      <button class="l-icon" id="lobby-sound" type="button" title="音效开关">♪</button>
-      <button class="l-icon" id="lobby-view" type="button" title="切换视角">🎥</button>
-      <button class="l-icon" id="lobby-help" type="button" title="玩法说明">?</button>
+      <button class="l-icon" id="lobby-sound" type="button" title="音效开关"><span>♫</span><small>音效</small></button>
+      <button class="l-icon" id="lobby-view" type="button" title="切换视角"><span>🎥</span><small id="lobby-view-label">追尾</small></button>
+      <button class="l-icon" id="lobby-help" type="button" title="玩法说明"><span>?</span><small>帮助</small></button>
     </div>
   </header>
 
@@ -93,27 +94,31 @@
         </div>
       </section>
 
-      <div class="l-section-title"><h3>训练关卡</h3><span>选择模块 · 即刻开始</span></div>
+      <div class="l-section-title"><h3>经典初级场 · 四大关卡</h3><span>选择模块 · 即刻开始</span></div>
       <div class="l-levels">
         <button class="level-card c0" data-level="0" type="button">
-          <span class="lv-num">01</span><span class="lv-art">↻</span>
-          <b>转向实验室</b><small>前轮转角与转弯半径</small>
-          <span class="lv-stars" data-stars="0">☆☆☆</span>
+          <span class="lv-art" aria-hidden="true">
+            <svg viewBox="0 0 120 76"><rect x="1" y="1" width="118" height="74" rx="8" class="sky"/><circle cx="42" cy="44" r="30" class="ring"/><path d="M42 44 L84 30" class="arm"/><circle cx="84" cy="30" r="6" class="car"/><path d="M20 68 Q44 60 60 66" class="track"/></svg>
+          </span>
+          <span class="lv-foot"><span class="lv-num">01 · 转向实验</span><b>转弯半径</b><small>前轮打多少，车尾画多大的圆</small><span class="lv-stars" data-stars="0">☆☆☆</span></span>
         </button>
         <button class="level-card c1" data-level="1" type="button">
-          <span class="lv-num">02</span><span class="lv-art">▣</span>
-          <b>倒车入库</b><small>为什么后轮先入才可控</small>
-          <span class="lv-stars" data-stars="1">☆☆☆</span>
+          <span class="lv-art" aria-hidden="true">
+            <svg viewBox="0 0 120 76"><rect x="1" y="1" width="118" height="74" rx="8" class="sky"/><path d="M12 58 H96 M12 58 V16 M96 58 V16" class="bay"/><rect x="34" y="22" width="30" height="16" rx="3" class="slot"/><path d="M62 62 Q44 54 46 32" class="track"/><circle cx="46" cy="30" r="6" class="car"/></svg>
+          </span>
+          <span class="lv-foot"><span class="lv-num">02 · 倒车入库</span><b>后轮先入</b><small>为什么倒车才转得进去</small><span class="lv-stars" data-stars="1">☆☆☆</span></span>
         </button>
         <button class="level-card c2" data-level="2" type="button">
-          <span class="lv-num">03</span><span class="lv-art">▤</span>
-          <b>侧方停车</b><small>幽灵车演示前进入位会撞</small>
-          <span class="lv-stars" data-stars="2">☆☆☆</span>
+          <span class="lv-art" aria-hidden="true">
+            <svg viewBox="0 0 120 76"><rect x="1" y="1" width="118" height="74" rx="8" class="sky"/><path d="M8 20 H112 M8 56 H112" class="bay"/><rect x="44" y="24" width="34" height="14" rx="3" class="slot"/><path d="M96 62 Q70 60 58 50" class="track"/><circle cx="57" cy="49" r="6" class="car"/></svg>
+          </span>
+          <span class="lv-foot"><span class="lv-num">03 · 侧方停车</span><b>幽灵车对照</b><small>前进入位为什么必撞</small><span class="lv-stars" data-stars="2">☆☆☆</span></span>
         </button>
         <button class="level-card c3" data-level="3" type="button">
-          <span class="lv-num">04</span><span class="lv-art">⌞</span>
-          <b>直角转弯</b><small>前后轮轨迹与内轮差</small>
-          <span class="lv-stars" data-stars="3">☆☆☆</span>
+          <span class="lv-art" aria-hidden="true">
+            <svg viewBox="0 0 120 76"><rect x="1" y="1" width="118" height="74" rx="8" class="sky"/><path d="M14 8 V62 H104" class="bay"/><path d="M40 62 Q40 34 66 34" class="track"/><circle cx="66" cy="34" r="6" class="car"/><path d="M66 34 L92 34" class="arm"/></svg>
+          </span>
+          <span class="lv-foot"><span class="lv-num">04 · 直角转弯</span><b>内轮差</b><small>前后轮走的不是一条线</small><span class="lv-stars" data-stars="3">☆☆☆</span></span>
         </button>
       </div>
     </div>
@@ -144,7 +149,9 @@
       <button data-lobby="more" type="button"><span>⋯</span><small>更多</small></button>
     </nav>
     <button class="quick-start" id="lobby-quick" type="button">
-      <span>经典 · 初级场</span><b>快速开始</b><i>▶</i>
+      <span class="qs-badge">经典初级场</span>
+      <span class="qs-main"><b>开始训练</b><small>从转向实验室起步 · 键盘 / 触控都能玩</small></span>
+      <span class="qs-go">▶</span>
     </button>
   </footer>
 
@@ -179,7 +186,7 @@
       <button id="btn-view" class="chip view-entry" type="button" title="切换视角（V）">🎥 俯视</button>
       <button id="btn-physics" class="chip active" type="button">物理层 · 开</button>
       <button id="btn-restart" class="chip" type="button">重来 (R)</button>
-      <span class="version-tag" id="version-tag-page">v2.1.0</span>
+      <span class="version-tag" id="version-tag-page">v2.2.0</span>
       <button id="btn-quit" class="chip quit" type="button" aria-label="退出游戏">⏻ 退出</button>
     </div>
   </header>
@@ -290,8 +297,9 @@
 </div>
 
 <div class="arena" id="arena" aria-hidden="true">
+  <div class="arena-keys" id="arena-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 驾驶 · <kbd>C</kbd> 回正 · <kbd>空格</kbd> 刹车 · <kbd>R</kbd> 重来 · <kbd>V</kbd> 切换视角 · <kbd>Esc</kbd> 返回大厅 <span class="ak-note">手机用屏幕两侧按钮</span></div>
   <div class="arena-bar">
-    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v2.1.0</span></div>
+    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v2.2.0</span></div>
     <div class="arena-tabs" id="arena-tabs">
       <button class="arena-tab active" data-level="0" type="button"><b>01</b><i></i></button>
       <button class="arena-tab" data-level="1" type="button"><b>02</b><i></i></button>

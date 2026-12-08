@@ -1,5 +1,5 @@
 appname               = subject2lab
-version               = 2.1.0
+version               = 2.2.0
 display_name          = 科目二物理实验室
 desc                  = 用可驾驶的物理模型理解倒车入库、侧方停车与直角转弯
 maintainer            = skilyxx

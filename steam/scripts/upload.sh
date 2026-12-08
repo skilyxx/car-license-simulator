@@ -52,7 +52,7 @@ sed -e "s|__APPID__|$APPID|g" \
     -e "s|__DEPOTID__|$DEPOT|g" \
     -e "s|__CONTENTROOT__|$CONTENTROOT|g" \
     -e "s|__OUTPUT__|$OUTPUT|g" \
-    -e "s|__DESC__|Subject2 Physics Lab v2.1.0|g" \
+    -e "s|__DESC__|Subject2 Physics Lab v2.2.0|g" \
     "$SCRIPT_DIR/app_build.vdf.template" > "$VDF"
 echo "  VDF: $VDF"
 
