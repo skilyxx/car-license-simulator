@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "subject2lab.Application": {
+      "title": "科目二物理实验室",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/subject2lab",
+      "gatewaySocket": "app.sock",
+      "url": "/app/subject2lab",
+      "allUsers": true
+    }
+  }
+}

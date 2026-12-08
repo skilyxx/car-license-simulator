@@ -1,0 +1,24 @@
+# 依赖与构建缓存
+node_modules/
+.chromium/
+*.log
+
+# 本地产物（发布包单独按需上传，不进源码仓库）
+steam/dist/
+fnos/dist/
+fnos/tools/
+fnos/subject2-lab/
+fnos/subject2-static/
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# 凭据：任何情况下都不得进仓库
+credentials.md
+*.key
+*.crt
+*.csr
+fnos/keys/

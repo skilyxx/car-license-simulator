@@ -1,0 +1,19 @@
+"appbuild"
+{
+  "appid" "__APPID__"
+  "desc" "__DESC__"
+  "buildoutput" "__OUTPUT__"
+  "contentroot" "__CONTENTROOT__"
+  "depots"
+  {
+    "__DEPOTID__"
+    {
+      "filemapping"
+      {
+        "local" "."
+        "dest" "."
+        "recursive" "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# 科目二物理实验室 Steam 版构建脚本（Git Bash / macOS / Linux）
+# 用法：STEAM_APPID=480 bash scripts/build.sh
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+STEAM_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+WEB_ROOT="$(cd "$STEAM_ROOT/.." && pwd)"
+APPID="${STEAM_APPID:-480}"
+# 本机直连 GitHub 不通，默认走 npmmirror；如需覆盖可自行设置环境变量
+# 当前环境可能把 Electron 变成纯 Node（ELECTRON_RUN_AS_NODE=1），必须清掉
+unset ELECTRON_RUN_AS_NODE
+export ELECTRON_MIRROR="${ELECTRON_MIRROR:-https://npmmirror.com/mirrors/electron/}"
+export ELECTRON_BUILDER_BINARIES_MIRROR="${ELECTRON_BUILDER_BINARIES_MIRROR:-https://npmmirror.com/mirrors/electron-builder-binaries/}"
+
+fail() { echo "构建失败：$1" >&2; exit 1; }
+
+echo "[1/8] 预检工具链"
+command -v node >/dev/null 2>&1 || fail "未找到 node"
+command -v npm >/dev/null 2>&1 || fail "未找到 npm"
+[[ "$APPID" =~ ^[0-9]+$ ]] || fail "STEAM_APPID 必须是数字，当前为：$APPID"
+for f in index.html styles.css game.js incidents.html incidents.css incidents.js; do
+  [[ -f "$WEB_ROOT/$f" ]] || fail "网页源文件缺失：$WEB_ROOT/$f"
+done
+
+echo "[2/8] 同步网页源码到 Steam 工程"
+mkdir -p "$STEAM_ROOT/web"
+cp "$WEB_ROOT/index.html" "$WEB_ROOT/styles.css" "$WEB_ROOT/game.js" "$WEB_ROOT/incidents.html" "$WEB_ROOT/incidents.css" "$WEB_ROOT/incidents.js" "$STEAM_ROOT/web/"
+
+echo "[3/8] 写入 AppID（测试默认 480）"
+printf '%s\n' "$APPID" > "$STEAM_ROOT/steam_appid.txt"
+
+echo "[4/8] 离线化检查：禁止外部 URL / CDN"
+if grep -RInE 'https?://|cdn\.' "$STEAM_ROOT/web" --include='*.html' --include='*.js' --include='*.css'; then
+  fail "发现外部依赖，Steam 要求全部资源本地且可离线运行"
+fi
+
+echo "[5/8] 安装依赖"
+cd "$STEAM_ROOT"
+npm install --no-audit --no-fund
+
+echo "[6/8] 生成图标与商店素材"
+npx electron scripts/capture-assets.js || fail "素材生成失败，无法继续打包"
+
+echo "[7/8] 打包 Windows x64"
+npm run build:win
+
+echo "[8/8] 校验产物"
+EXE="$(find "$STEAM_ROOT/dist/win-unpacked" -maxdepth 1 -iname '*.exe' -print -quit 2>/dev/null || true)"
+[[ -n "$EXE" && -f "$EXE" ]] || fail "未找到生成的可执行文件"
+EXEDIR="$(dirname "$EXE")"
+[[ -f "$EXEDIR/steam_appid.txt" ]] || fail "steam_appid.txt 未复制到 exe 同目录"
+[[ "$(tr -d '[:space:]' < "$EXEDIR/steam_appid.txt")" == "$APPID" ]] || fail "exe 旁 AppID 与构建参数不一致"
+ZIP="$(find "$STEAM_ROOT/dist" -maxdepth 1 -iname '*.zip' -print -quit 2>/dev/null || true)"
+[[ -n "$ZIP" ]] || fail "未找到 zip 产物"
+
+echo "[8/8] 完成"
+echo "  EXE: $EXE"
+echo "  ZIP: $ZIP"
+echo "  AppID: $APPID"
+echo "下一步：先本机双击 EXE 试玩；确认无误后用 scripts/upload.sh 上传。"

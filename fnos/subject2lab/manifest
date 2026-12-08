@@ -1,0 +1,13 @@
+appname               = subject2lab
+version               = 1.1.0
+display_name          = 科目二物理实验室
+desc                  = 用可驾驶的物理模型理解倒车入库、侧方停车与直角转弯
+maintainer            = skilyxx
+distributor           = skilyxx
+source                = thirdparty
+platform              = all
+desktop_uidir         = ui
+desktop_applaunchname = subject2lab.Application
+install_dep_apps      = python312
+os_min_version        = 1.1.3100
+ctl_stop              = true

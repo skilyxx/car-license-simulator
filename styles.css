@@ -54,8 +54,11 @@ button,a,.tab,.chip,.arena-tab,.arena-icon,.result-btn{touch-action:manipulation
 }
 .chip:hover{border-color:#3a506c;color:var(--text)}
 .chip.active{border-color:rgba(56,214,198,.55);color:var(--cyan);background:rgba(56,214,198,.09)}
+.chip.quit{border-color:rgba(255,107,114,.45);color:var(--red);background:rgba(255,107,114,.08)}
+.chip.incident-entry{border-color:rgba(255,180,84,.5);color:#ffb454;background:rgba(255,180,84,.08);text-decoration:none}
+.chip.incident-entry:hover{border-color:#ffb454;color:#ffd39a}
 .version-tag{
-  align-self:center;font-size:11px;font-weight:800;letter-spacing:.5px;
+  align-self:center;font-size:12px;font-weight:800;letter-spacing:.5px;
   color:var(--amber);border:1px solid rgba(255,180,84,.35);
   background:rgba(255,180,84,.08);border-radius:7px;padding:5px 8px;white-space:nowrap
 }
@@ -67,7 +70,7 @@ button,a,.tab,.chip,.arena-tab,.arena-icon,.result-btn{touch-action:manipulation
   border:1px solid var(--line);background:rgba(20,31,48,.7);color:var(--muted);
   font-size:14px;cursor:pointer;transition:.18s
 }
-.tab .num{font-size:11px;font-weight:800;opacity:.55;letter-spacing:1px}
+.tab .num{font-size:12px;font-weight:800;opacity:.55;letter-spacing:1px}
 .tab:hover{color:var(--text);border-color:#3a506c}
 .tab.active{
   color:#06231f;font-weight:700;border-color:transparent;
@@ -94,7 +97,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
 }
 .hud-item span{color:var(--muted)}
 .hud-item b{font-size:15px;font-variant-numeric:tabular-nums}
-.hud-item em{font-style:normal;color:var(--muted);font-size:11px}
+.hud-item em{font-style:normal;color:var(--muted);font-size:12px}
 .stage-badge{
   position:absolute;right:14px;top:14px;padding:7px 12px;border-radius:9px;
   background:rgba(10,16,28,.82);border:1px solid rgba(255,255,255,.09);
@@ -151,7 +154,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   line-height:1;transition:.12s;user-select:none;touch-action:none
 }
-.ctrl-btn small{font-size:10px;color:var(--muted);margin-top:5px}
+.ctrl-btn small{font-size:12px;color:var(--muted);margin-top:5px}
 .ctrl-btn:active,.ctrl-btn.pressed{background:#263a54;transform:translateY(1px)}
 .ctrl-btn.fwd{border-color:rgba(95,211,154,.4);color:var(--green)}
 .ctrl-btn.rev{border-color:rgba(255,180,84,.4);color:var(--amber)}
@@ -197,7 +200,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   background:rgba(10,16,28,.5);border:1px solid rgba(255,255,255,.05);
   border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:4px
 }
-.readout-grid span{font-size:11px;color:var(--muted)}
+.readout-grid span{font-size:12px;color:var(--muted)}
 .readout-grid b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--cyan)}
 .formula{
   margin-top:11px;font-size:12px;color:var(--amber);text-align:center;
@@ -244,20 +247,20 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   .topbar{align-items:flex-start;gap:10px;margin-bottom:12px}
   .brand-mark{width:42px;height:42px;font-size:21px;border-radius:12px}
   .brand-text h1{font-size:17px}
-  .brand-text p{font-size:11px}
+  .brand-text p{font-size:12px}
   .top-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-  .chip{padding:7px 9px;font-size:11px}
+  .chip{padding:7px 9px;font-size:12px}
   .tabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
   .tab{flex:1 0 auto;justify-content:center;padding:9px 6px;font-size:12px;gap:5px;white-space:nowrap}
   .tab .num{display:none}
   .side{grid-template-columns:1fr}
   .hud{left:6px;top:6px;gap:4px;max-width:calc(100% - 96px)}
-  .hud-item{padding:4px 6px;font-size:10px;gap:3px}
+  .hud-item{padding:4px 6px;font-size:12px;gap:3px}
   .hud-item:nth-child(4){display:none}
   .hud-item b{font-size:12px}
-  .hud-item em{font-size:9px}
+  .hud-item em{font-size:12px}
   .stage-badge{
-    right:6px;top:6px;font-size:10px;padding:5px 8px;
+    right:6px;top:6px;font-size:12px;padding:5px 8px;
     max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
   }
   .controls{
@@ -265,7 +268,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   }
   .control-group{justify-content:center;width:100%}
   .ctrl-btn{flex:1;max-width:120px;width:auto;height:62px;font-size:20px}
-  .ctrl-btn small{font-size:9px}
+  .ctrl-btn small{font-size:12px}
   .key-hint{display:none}
   .touch-hint{display:block}
   .overlay{position:fixed;inset:0;padding:14px;border-radius:0;z-index:50}
@@ -289,7 +292,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:n
   background:linear-gradient(135deg,rgba(56,214,198,.24),rgba(56,214,198,.07))
 }
 .race-entry{font-size:14px!important;padding:10px 16px!important;box-shadow:0 8px 24px rgba(56,214,198,.18)}
-.race-entry small{font-size:10px;opacity:.7;font-weight:500;margin-left:4px}
+.race-entry small{font-size:12px;opacity:.7;font-weight:500;margin-left:4px}
 .arena{display:none;position:fixed;inset:0;z-index:200;background:#070c15;overflow:hidden}
 .arena.on{display:block}
 body.arena-mode,body.race-mode{overflow:hidden}
@@ -315,7 +318,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
 .arena-tab b{font-size:13px;font-weight:800}
 .arena-tab i{
   position:absolute;left:0;right:0;bottom:3px;font-style:normal;
-  font-size:9px;color:var(--amber);letter-spacing:1px;text-align:center
+  font-size:12px;color:var(--amber);letter-spacing:1px;text-align:center
 }
 .arena-tab.active{background:linear-gradient(135deg,var(--amber),#e98a2c);color:#221300;border-color:transparent;font-weight:800}
 .arena-tab.active i{color:#221300}
@@ -325,7 +328,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
   width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
   background:rgba(20,31,48,.9);color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center
 }
-.arena-icon.exit{border-color:rgba(255,107,114,.45);color:var(--red)}
+.arena-icon.exit,.arena-icon.quit{border-color:rgba(255,107,114,.45);color:var(--red)}
 .arena-icon.off{opacity:.45}
 .arena-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
 .arena-body .stage-col{
@@ -360,7 +363,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
   color:var(--text);font-size:24px;font-weight:900;line-height:1;cursor:pointer;
   box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;transition:transform .08s,background .12s
 }
-.race-btn small{font-size:10px;font-weight:600;color:var(--muted);margin-top:4px}
+.race-btn small{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
 .race-btn.steer{width:82px;height:82px;border-color:rgba(105,168,255,.45);color:#bcd4ff}
 .race-btn.center{width:52px;height:52px;font-size:19px;border-color:rgba(56,214,198,.45);color:var(--cyan)}
 .race-btn.fwd{width:82px;height:82px;border-color:rgba(95,211,154,.5);color:var(--green);background:rgba(18,54,42,.78)}
@@ -371,7 +374,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
   position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);
   display:flex;align-items:baseline;gap:6px;padding:7px 14px;border-radius:999px;
   background:rgba(10,16,28,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);
-  color:var(--muted);font-size:11px;pointer-events:auto
+  color:var(--muted);font-size:12px;pointer-events:auto
 }
 .race-readout span{font-weight:900;color:var(--amber);font-size:13px;min-width:20px;text-align:center}
 .race-readout b{font-size:18px;color:var(--cyan);font-variant-numeric:tabular-nums}
@@ -395,7 +398,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
 @keyframes starPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
 .result-grid div{background:rgba(10,16,28,.55);border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center}
-.result-grid span{display:block;font-size:11px;color:var(--muted)}
+.result-grid span{display:block;font-size:12px;color:var(--muted)}
 .result-grid b{font-size:17px;color:var(--cyan)}
 .result-rank{text-align:center;font-size:13px;color:var(--amber);margin-bottom:10px}
 @media(max-width:700px){
@@ -404,7 +407,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
   .arena-title .version-tag{display:none}
   .arena-tabs{order:0;width:auto;flex:1;justify-content:center;gap:4px}
   .arena-tab{min-width:0;flex:1;padding:6px 6px 10px}
-  .arena-rank{font-size:10px;padding-right:0}
+  .arena-rank{font-size:12px;padding-right:0}
   .arena-icon{width:30px;height:30px;font-size:13px}
   .arena-mode .hud{top:48px;left:8px}
   .arena-mode .stage-badge{top:48px}
@@ -415,7 +418,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
   .race-btn.steer,.race-btn.fwd{width:70px;height:70px}
   .race-btn.center{width:44px;height:44px;font-size:17px}
   .race-btn.brake{width:46px;height:46px;font-size:15px}
-  .race-btn small{font-size:8px;margin-top:2px}
+  .race-btn small{font-size:12px;margin-top:2px}
   .race-readout{bottom:max(8px,env(safe-area-inset-bottom));padding:5px 10px}
   .race-readout b{font-size:15px}
   .result-stars{font-size:32px}
@@ -423,7 +426,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
 @media(max-width:700px) and (orientation:portrait){
   .arena-bar{flex-wrap:wrap;height:auto}
   .arena-tabs{order:3;width:100%}
-  .arena-rank{font-size:10px}
+  .arena-rank{font-size:12px}
   .race-btn,.race-btn.steer,.race-btn.fwd{width:58px;height:58px}
   .race-btn.center,.race-btn.brake{width:44px;height:44px}
   .race-readout{display:none}

@@ -10,7 +10,7 @@
      dtheta/dt = v*tan(delta) / L
    ============================================================ */
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const PX = 30;                       // 每米像素
 const CW = 1000, CH = 640;
 // 画布按 CSS 等比缩小到手机宽度，画面内文字要反向放大才能保持可读
@@ -27,6 +27,43 @@ const ACCEL = 2.6, DRAG = 1.7, MAX_FWD = 3.0, MAX_REV = 2.2;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
+
+/* ---------------- Steam 桥接（浏览器内自动降级为本地实现） ----------------
+   Electron 版由 preload.js 注入 window.steamBridge，提供成就 / 云存档 / 退出。
+   网页版没有该对象时全部走 localStorage，功能不缺失、不依赖任何外部服务。
+-------------------------------------------------------------------------- */
+const Steam = window.steamBridge || {
+  available: false,
+  unlockAchievement() {},
+  saveFile(name, data) { try { localStorage.setItem('steam-' + name, data); } catch (_) {} },
+  loadFile(name) { try { return localStorage.getItem('steam-' + name); } catch (_) { return null; } },
+  quitGame() { toast('网页版请直接关闭标签页退出'); }
+};
+const ACHIEVEMENTS = {
+  FIRST_DRIVE: '初次上路',
+  TURN_EXPLORER: '角度实验家',
+  GHOST_WITNESS: '幽灵见证者',
+  REVERSE_MASTER: '倒库高手',
+  PARALLEL_MASTER: '侧方停王',
+  CORNER_MASTER: '直角精通',
+  CLEAN_RUN: '零失误通关',
+  ALL_PROJECTS: '三项全能',
+  LEGEND: '驾考传说'
+};
+const ACH_KEY = 'subject2-lab-achievements-v1';
+let unlocked = {};
+try {
+  unlocked = JSON.parse(Steam.loadFile('achievements.json') || localStorage.getItem(ACH_KEY) || '{}') || {};
+} catch (_) { unlocked = {}; }
+function unlock(id) {
+  if (!ACHIEVEMENTS[id] || unlocked[id]) return;
+  unlocked[id] = true;
+  const data = JSON.stringify(unlocked);
+  try { localStorage.setItem(ACH_KEY, data); } catch (_) {}
+  if (Steam.available) Steam.saveFile('achievements.json', data);
+  if (Steam.available) Steam.unlockAchievement(id);
+  toast('🏆 成就解锁：' + ACHIEVEMENTS[id], 'good');
+}
 
 /* ---------------- 关卡定义 ---------------- */
 const levels = [
@@ -176,12 +213,80 @@ const state = {
   startTime: 0
 };
 
+/* ---------------- 手柄（Steam Deck / 普通手柄，标准映射） ---------------- */
+const gp = {
+  left: false, right: false, up: false, down: false, brake: false,
+  prev: {}, connected: false
+};
+function pollGamepad() {
+  if (!navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let pad = null;
+  for (const p of pads) { if (p && p.mapped) { pad = p; break; } }
+  if (!pad) { gp.connected = false; return; }
+  gp.connected = true;
+  const b = pad.buttons || [];
+  const held = i => !!(b[i] && b[i].pressed);
+  const value = i => (b[i] && typeof b[i].value === 'number') ? b[i].value : 0;
+  const edge = i => held(i) && !gp.prev[i];
+  const ax = pad.axes && typeof pad.axes[0] === 'number' ? pad.axes[0] : 0;
+
+  gp.left = ax < -0.25 || held(14);
+  gp.right = ax > 0.25 || held(15);
+  gp.up = value(7) > 0.25 || held(0);
+  gp.down = value(6) > 0.25 || held(1);
+  gp.brake = held(4);
+
+  if (edge(2)) state.centerPulse = true;                    // X：回正
+  if (edge(3)) setLevel(state.index, false);                // Y：重来
+  if (edge(5)) setLevel((state.index + 1) % levels.length, true); // RB：下一关
+  if (edge(9)) showPauseMenu();                             // Start：菜单
+  if (edge(0) || edge(1)) {                                 // A/B：确认 / 关闭弹窗
+    const overlay = $('overlay');
+    if (overlay && !overlay.classList.contains('hidden')) {
+      const first = document.querySelector('#modal-actions .modal-btn');
+      if (edge(0) && first) first.click();
+      else if (edge(1)) overlay.classList.add('hidden');
+    }
+  }
+
+  const next = {};
+  for (let i = 0; i < b.length; i++) next[i] = held(i);
+  gp.prev = next;
+}
+function showPauseMenu() {
+  showModal({
+    kicker: '暂停菜单', title: '科目二物理实验室',
+    body: `<p>当前关卡：<b>${levels[state.index].name}</b>。手柄与键盘都可以继续操作。</p>
+      <p>手柄：<b>左摇杆/十字键</b>转向，<b>RT</b>前进，<b>LT</b>倒车，<b>X</b>回正，<b>Y</b>重来，<b>RB</b>下一关，<b>Start</b>打开菜单。</p>`,
+    actions: [
+      { label: '继续练习', primary: true, act: 'close' },
+      { label: '重来本关', act: 'again' },
+      { label: '退出游戏', act: 'quit' }
+    ]
+  }, act => {
+    if (act === 'again') setLevel(state.index, false);
+    if (act === 'quit') quitGame();
+  });
+}
+function quitGame() {
+  if (Steam.available && Steam.quitGame) { Steam.quitGame(); return; }
+  toast('网页版请直接关闭标签页退出', 'good');
+}
+
 /* ---------------- 激励：星级 / 段位 / 本地存档 ---------------- */
 const SAVE_KEY = 'subject2-lab-progress-v1';
 const SCORED = [1, 2, 3];
 let progress = {};
-try { progress = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch (_) { progress = {}; }
-function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (_) {} }
+try {
+  const cloudRaw = Steam.available ? Steam.loadFile('progress.json') : null;
+  progress = JSON.parse(cloudRaw || localStorage.getItem(SAVE_KEY) || '{}') || {};
+} catch (_) { progress = {}; }
+function saveProgress() {
+  const data = JSON.stringify(progress);
+  try { localStorage.setItem(SAVE_KEY, data); } catch (_) {}
+  if (Steam.available) Steam.saveFile('progress.json', data);
+}
 function starsOf(i) { const p = progress[levels[i].key]; return p ? p.stars || 0 : 0; }
 function totalStars() { return SCORED.reduce((n, i) => n + starsOf(i), 0); }
 function rankOf(n) {
@@ -570,6 +675,7 @@ function startGhost() {
     car: { x: 400, y: 320, theta: 0, v: 2.4, delta: rad(29) },
     t: 0, hit: null, hitAt: null
   };
+  unlock('GHOST_WITNESS');
   const btn = $('btn-ghost');
   if (btn) btn.textContent = '重新演示：前进去位';
 }
@@ -744,16 +850,18 @@ function loop(now) {
   lastTime = now;
   const lv = levels[state.index], car = state.car;
 
-  // 输入合并
+  // 输入合并（键盘 / 触控 / 手柄）
+  pollGamepad();
   const input = {
-    left: !!(state.keys.left || state.touch.left),
-    right: !!(state.keys.right || state.touch.right),
-    up: !!(state.keys.up || state.touch.up),
-    down: !!(state.keys.down || state.touch.down),
-    brake: !!state.keys.brake,
+    left: !!(state.keys.left || state.touch.left || gp.left),
+    right: !!(state.keys.right || state.touch.right || gp.right),
+    up: !!(state.keys.up || state.touch.up || gp.up),
+    down: !!(state.keys.down || state.touch.down || gp.down),
+    brake: !!(state.keys.brake || gp.brake),
     center: state.centerPulse
   };
   state.centerPulse = false;
+  if ((input.up || input.down) && !unlocked.FIRST_DRIVE) unlock('FIRST_DRIVE');
 
   if (state.demo && state.index === 0) {
     car.delta = rad(state.demoAngle);
@@ -792,6 +900,13 @@ function loop(now) {
           saveProgress();
         }
         updateRankUI();
+        const ACH_BY_LEVEL = {
+          reverse: 'REVERSE_MASTER', parallel: 'PARALLEL_MASTER', corner: 'CORNER_MASTER'
+        };
+        if (ACH_BY_LEVEL[lv.key]) unlock(ACH_BY_LEVEL[lv.key]);
+        if (stars === 3) unlock('CLEAN_RUN');
+        if (SCORED.every(i => starsOf(i) > 0)) unlock('ALL_PROJECTS');
+        if (totalStars() >= 9) unlock('LEGEND');
         showModal({
           kicker: '项目通过 · 结算',
           title: stars === 3 ? '完美！一次没撞' : stars === 2 ? '过了，还能更稳' : '过关了，再练一次会更顺',
@@ -865,6 +980,8 @@ $('btn-physics').addEventListener('click', () => { sfx.tap(); setPhysics(!state.
 $('chk-physics').addEventListener('change', e => setPhysics(e.target.checked));
 
 $('btn-arena').addEventListener('click', enterArena);
+$('btn-quit').addEventListener('click', () => { sfx.tap(); quitGame(); });
+$('arena-quit').addEventListener('click', () => { sfx.tap(); quitGame(); });
 $('arena-exit').addEventListener('click', () => { sfx.tap(); exitArena(); });
 $('arena-physics').addEventListener('click', () => { sfx.tap(); setPhysics(!state.showPhysics); });
 $('arena-tabs').addEventListener('click', e => {
@@ -880,7 +997,11 @@ $('arena-lesson').addEventListener('click', () => {
     actions: [{ label: '继续练习', primary: true, act: 'close' }]
   });
 });
-$('demo-angle').addEventListener('input', e => { state.demoAngle = parseFloat(e.target.value); updateDemoLabel(); });
+$('demo-angle').addEventListener('input', e => {
+  state.demoAngle = parseFloat(e.target.value);
+  updateDemoLabel();
+  if (state.demoAngle >= 35) unlock('TURN_EXPLORER');
+});
 $('btn-demo').addEventListener('click', () => {
   state.demo = !state.demo;
   $('btn-demo').textContent = state.demo ? '停止演示' : '自动绕圈';
@@ -990,10 +1111,23 @@ $('rotate-stay').addEventListener('click', () => {
 })();
 
 /* ---------------- 启动 ---------------- */
+/* 启动：支持 ?level=2&skip=1&ghost=1 / ?level=0&demo=1 用于截图与演示 */
+const params = new URLSearchParams(location.search);
+const initialLevel = Math.max(0, Math.min(levels.length - 1, parseInt(params.get('level') || '0', 10) || 0));
+const skipIntro = params.get('skip') === '1';
+
 $('version-tag-page').textContent = 'v' + VERSION;
 $('version-tag-arena').textContent = 'v' + VERSION;
 updateDemoLabel();
-setLevel(0, false);
-showModal(levels[0].intro);
+setLevel(initialLevel, false);
+if (params.get('ghost') === '1' && initialLevel === 2) {
+  startGhost();
+  toast('幽灵车正在尝试前进入位…');
+}
+if (params.get('demo') === '1' && initialLevel === 0) {
+  state.demo = true;
+  $('btn-demo').textContent = '停止演示';
+}
+if (!skipIntro) showModal(levels[initialLevel].intro);
 requestAnimationFrame(loop);
 })();

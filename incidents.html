@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>实战处置 · 科目二物理实验室</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="incidents.css">
+</head>
+<body>
+<div class="inc-app">
+
+  <header class="inc-top">
+    <a class="inc-back" href="index.html">← 返回科目二</a>
+    <div class="inc-brand"><span>实战处置</span><small>真实路况 · 决策训练</small></div>
+    <div class="inc-progress" id="inc-progress">0 / 0 已完成</div>
+  </header>
+
+  <div class="inc-disclaimer">
+    教学演示：下列选择题与动画用于建立风险直觉，不替代驾驶培训、车辆说明书或法律/保险建议。真实情况以现场安全与当地法规为准。
+  </div>
+
+  <main id="inc-main">
+
+    <!-- 场景列表 -->
+    <section class="inc-view active" id="view-list">
+      <div class="inc-hero">
+        <h1>路上遇到事，第一秒该做什么？</h1>
+        <p>每个场景都是一段真实险情。选错会看到后果动画，选对会告诉你为什么。全部免费、离线可用。</p>
+      </div>
+      <div class="inc-filters" id="inc-filters"></div>
+      <div class="inc-grid" id="inc-grid"></div>
+      <button class="calc-entry" id="calc-entry" type="button">
+        <span class="calc-icon">¥</span>
+        <span><b>撞车了：报保险还是自费？</b><small>可配置参数的临界点计算器</small></span>
+        <span class="calc-arrow">→</span>
+      </button>
+    </section>
+
+    <!-- 场景进行中 -->
+    <section class="inc-view" id="view-play">
+      <div class="play-head">
+        <button class="inc-ghost-btn" id="play-back" type="button">← 场景列表</button>
+        <div class="play-title"><span id="play-icon"></span><h2 id="play-title"></h2></div>
+        <span class="play-step" id="play-step"></span>
+      </div>
+      <div class="play-card">
+        <div class="situation" id="play-situation"></div>
+        <div class="choices" id="play-choices"></div>
+      </div>
+      <div class="result-card hidden" id="play-result">
+        <canvas id="play-canvas" width="960" height="540" aria-label="处置后果演示"></canvas>
+        <div class="result-body">
+          <div class="result-verdict" id="result-verdict"></div>
+          <div class="result-consequence" id="result-consequence"></div>
+          <div class="result-explain" id="result-explain"></div>
+          <div class="result-actions">
+            <button class="inc-btn" id="result-next" type="button">继续</button>
+            <button class="inc-btn ghost" id="result-retry" type="button">再选一次</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 保险计算器 -->
+    <section class="inc-view" id="view-calc">
+      <div class="play-head">
+        <button class="inc-ghost-btn" id="calc-back" type="button">← 场景列表</button>
+        <div class="play-title"><span>¥</span><h2>报保险还是自费？</h2></div>
+        <span class="play-step">教学估算</span>
+      </div>
+      <div class="calc-layout">
+        <div class="calc-form">
+          <div class="calc-group">
+            <h3>本次事故</h3>
+            <label>预计维修费 <b><span id="v-repair">5000</span> 元</b>
+              <input type="range" id="c-repair" min="500" max="50000" step="500" value="5000">
+            </label>
+            <label>对方/第三方责任比例 <b><span id="v-liability">0</span>%</b>
+              <input type="range" id="c-liability" min="0" max="100" step="10" value="0">
+            </label>
+            <label>免赔额（绝对免赔 / 不计免赔差额） <b><span id="v-deductible">500</span> 元</b>
+              <input type="range" id="c-deductible" min="0" max="5000" step="100" value="500">
+            </label>
+          </div>
+          <div class="calc-group">
+            <h3>你的保单与保费</h3>
+            <label>当前年保费 <b><span id="v-premium">4000</span> 元</b>
+              <input type="range" id="c-premium" min="1000" max="20000" step="500" value="4000">
+            </label>
+            <label>出险一次后次年涨幅 <b><span id="v-rise">25</span>%</b>
+              <input type="range" id="c-rise" min="0" max="100" step="5" value="25">
+            </label>
+            <label>未来继续投保年数 <b><span id="v-years">3</span> 年</b>
+              <input type="range" id="c-years" min="1" max="6" step="1" value="3">
+            </label>
+            <label>今年已出险次数 <b><span id="v-claims">0</span> 次</b>
+              <input type="range" id="c-claims" min="0" max="4" step="1" value="0">
+            </label>
+          </div>
+          <div class="calc-group">
+            <h3>你的偏好</h3>
+            <label>自己掏钱的难受程度（0 随便出，100 很痛） <b><span id="v-pain">50</span></b>
+              <input type="range" id="c-pain" min="0" max="100" step="5" value="50">
+            </label>
+            <p class="calc-hint">参数都是默认值，请按自己的保单和收入改。不同公司、地区、车型差异很大。</p>
+          </div>
+        </div>
+        <div class="calc-output" id="calc-output"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="inc-foot">科目二物理实验室 · 实战处置模块 · v1.1.0</footer>
+</div>
+<script src="incidents.js"></script>
+</body>
+</html>

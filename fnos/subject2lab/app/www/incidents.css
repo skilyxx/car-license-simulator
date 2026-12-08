@@ -1,0 +1,78 @@
+/* 实战处置独立模块。沿用 styles.css 的色板变量，不修改原游戏样式。 */
+.inc-app { max-width: 1180px; margin: 0 auto; padding: 18px 18px 60px; color: #e8eef7; }
+.inc-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.inc-back, .inc-ghost-btn { background: transparent; border: 1px solid rgba(255,255,255,.18); color: #9db1ca; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.inc-back:hover, .inc-ghost-btn:hover { color: #38d6c6; border-color: rgba(56,214,198,.5); }
+.inc-brand { display: flex; flex-direction: column; line-height: 1.2; }
+.inc-brand span { font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+.inc-brand small { color: #7f93ad; font-size: 11px; }
+.inc-progress { margin-left: auto; font-size: 12px; color: #38d6c6; }
+.inc-disclaimer { margin: 12px 0 18px; padding: 10px 14px; border-left: 3px solid #ffb454; background: rgba(255,180,84,.07); color: #c7b18f; font-size: 12px; line-height: 1.6; }
+.inc-view { display: none; }
+.inc-view.active { display: block; }
+.inc-hero h1 { font-size: 26px; margin: 6px 0 8px; }
+.inc-hero p { color: #9db1ca; font-size: 14px; margin: 0 0 20px; }
+.inc-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.inc-filter { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: #9db1ca; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+.inc-filter.active { color: #0a101c; background: #38d6c6; border-color: #38d6c6; font-weight: 700; }
+.inc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; }
+.inc-card { text-align: left; background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 16px; cursor: pointer; color: #e8eef7; transition: .18s; min-height: 118px; }
+.inc-card:hover { border-color: rgba(56,214,198,.55); transform: translateY(-2px); }
+.inc-card .ic { font-size: 22px; }
+.inc-card h3 { margin: 8px 0 6px; font-size: 16px; }
+.inc-card p { margin: 0; font-size: 12px; color: #9db1ca; line-height: 1.5; }
+.inc-card .cat { float: right; font-size: 10px; color: #ffb454; border: 1px solid rgba(255,180,84,.35); border-radius: 10px; padding: 2px 7px; }
+.inc-card.done::after { content: '✓ 已练'; float: right; color: #38d6c6; font-size: 11px; }
+.calc-entry { width: 100%; margin-top: 18px; display: flex; align-items: center; gap: 14px; text-align: left; background: linear-gradient(120deg, rgba(255,180,84,.16), rgba(56,214,198,.06)); border: 1px solid rgba(255,180,84,.35); border-radius: 12px; padding: 16px 18px; color: #f0e6d4; cursor: pointer; }
+.calc-entry:hover { border-color: #ffb454; }
+.calc-icon { width: 42px; height: 42px; border-radius: 50%; background: #ffb454; color: #172438; display: grid; place-items: center; font-size: 22px; font-weight: 900; }
+.calc-entry b { display: block; font-size: 16px; }
+.calc-entry small { color: #c7b18f; }
+.calc-arrow { margin-left: auto; font-size: 22px; color: #ffb454; }
+.play-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.play-title { display: flex; align-items: center; gap: 10px; }
+.play-title span { font-size: 24px; }
+.play-title h2 { font-size: 20px; margin: 0; }
+.play-step { margin-left: auto; color: #38d6c6; font-size: 13px; }
+.play-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 20px; }
+.situation { font-size: 16px; line-height: 1.8; margin-bottom: 18px; color: #d9e4f2; }
+.choices { display: grid; gap: 10px; }
+.choice { text-align: left; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: #e8eef7; border-radius: 10px; padding: 14px 16px; cursor: pointer; font-size: 15px; line-height: 1.5; }
+.choice:hover { border-color: #38d6c6; background: rgba(56,214,198,.08); }
+.choice .key { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.1); margin-right: 10px; font-size: 12px; }
+.result-card { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 16px; }
+.result-card.hidden { display: none; }
+#play-canvas { width: 100%; height: auto; border-radius: 10px; background: #0a101c; border: 1px solid rgba(255,255,255,.08); }
+.result-verdict { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.result-verdict.good { color: #38d6c6; }
+.result-verdict.bad { color: #ff6b72; }
+.result-consequence { font-size: 14px; line-height: 1.7; color: #d9e4f2; }
+.result-explain { margin-top: 12px; padding: 12px; border-left: 3px solid #38d6c6; background: rgba(56,214,198,.06); font-size: 13px; line-height: 1.7; color: #b7c9df; }
+.result-actions { display: flex; gap: 10px; margin-top: 16px; }
+.inc-btn { background: #38d6c6; color: #08131f; border: 0; border-radius: 8px; padding: 10px 20px; cursor: pointer; font-weight: 700; }
+.inc-btn.ghost { background: transparent; color: #9db1ca; border: 1px solid rgba(255,255,255,.18); }
+.calc-layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+.calc-form { display: grid; gap: 14px; }
+.calc-group { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 16px; }
+.calc-group h3 { margin: 0 0 12px; font-size: 15px; color: #38d6c6; }
+.calc-group label { display: block; font-size: 13px; color: #9db1ca; margin-bottom: 14px; }
+.calc-group label b { float: right; color: #e8eef7; }
+.calc-group input[type=range] { width: 100%; margin-top: 8px; accent-color: #38d6c6; }
+.calc-hint { font-size: 12px; color: #7f93ad; line-height: 1.6; }
+.calc-output { background: linear-gradient(160deg, rgba(56,214,198,.1), rgba(255,255,255,.02)); border: 1px solid rgba(56,214,198,.25); border-radius: 12px; padding: 20px; align-self: start; }
+.calc-output h3 { margin: 0 0 10px; font-size: 18px; }
+.calc-output .verdict { font-size: 24px; font-weight: 900; margin: 12px 0; color: #38d6c6; }
+.calc-output .verdict.warn { color: #ffb454; }
+.calc-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.calc-table td { padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.calc-table td:last-child { text-align: right; color: #e8eef7; font-weight: 700; }
+.calc-note { font-size: 12px; color: #7f93ad; line-height: 1.7; margin-top: 14px; }
+.inc-foot { margin-top: 36px; text-align: center; color: #5d7089; font-size: 11px; }
+@media (max-width: 820px) {
+  .inc-app { padding: 12px 12px 40px; }
+  .inc-hero h1 { font-size: 21px; }
+  .result-card, .calc-layout { grid-template-columns: 1fr; }
+  .play-title h2 { font-size: 17px; }
+  .choice { font-size: 14px; padding: 12px; }
+  .situation { font-size: 15px; }
+}

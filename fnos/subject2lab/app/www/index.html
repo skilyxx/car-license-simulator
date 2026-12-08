@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>科目二物理实验室 · 把点位变成直觉</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="rotate-tip" id="rotate-tip">
+    <span>竖屏一屏看全，横屏画面更大</span>
+    <button type="button" id="rotate-close">知道了</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">驾</div>
+      <div class="brand-text">
+        <h1>科目二物理实验室</h1>
+        <p>不背点位，搞懂车为什么会那样走</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="chip incident-entry" href="incidents.html" type="button">🚨 实战处置</a>
+      <button id="btn-arena" class="chip primary race-entry" type="button">🏁 竞赛模式 <small>全屏操作</small></button>
+      <button id="btn-physics" class="chip active" type="button">物理层 · 开</button>
+      <button id="btn-restart" class="chip" type="button">重来 (R)</button>
+      <span class="version-tag" id="version-tag-page">v1.1.0</span>
+      <button id="btn-quit" class="chip quit" type="button" aria-label="退出游戏">⏻ 退出</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="关卡选择">
+    <button class="tab active" data-level="0" type="button"><span class="num">01</span><span>转向实验室</span></button>
+    <button class="tab" data-level="1" type="button"><span class="num">02</span><span>倒车入库</span></button>
+    <button class="tab" data-level="2" type="button"><span class="num">03</span><span>侧方停车</span></button>
+    <button class="tab" data-level="3" type="button"><span class="num">04</span><span>直角转弯</span></button>
+  </nav>
+
+  <main class="main">
+    <div class="stage-col">
+
+      <div class="stage" id="stage">
+        <canvas id="game" width="1000" height="640" aria-label="驾驶操作画面"></canvas>
+
+        <div class="hud">
+          <div class="hud-item"><span>车速</span><b id="hud-speed">0.0</b><em>m/s</em></div>
+          <div class="hud-item"><span>转角</span><b id="hud-steer">0</b><em>°</em></div>
+          <div class="hud-item"><span>转弯半径</span><b id="hud-radius">∞</b><em>m</em></div>
+          <div class="hud-item"><span>尝试</span><b id="hud-tries">0</b><em>次</em></div>
+        </div>
+
+        <div class="stage-badge" id="stage-badge">自由练习</div>
+
+        <div class="toast" id="toast"></div>
+
+        <div class="overlay hidden" id="overlay">
+          <div class="modal">
+            <div class="modal-kicker" id="modal-kicker">开场</div>
+            <h2 id="modal-title">科目二，到底在练什么？</h2>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-actions" id="modal-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <button class="ctrl-btn steer" data-key="left" type="button" aria-label="向左打方向">↰<small>左打</small></button>
+          <button class="ctrl-btn steer" data-key="center" type="button" aria-label="方向回正">◎<small>回正 C</small></button>
+          <button class="ctrl-btn steer" data-key="right" type="button" aria-label="向右打方向">↱<small>右打</small></button>
+        </div>
+        <div class="control-group">
+          <button class="ctrl-btn drive rev" data-key="down" type="button" aria-label="倒车">▼<small>倒车 S</small></button>
+          <button class="ctrl-btn drive fwd" data-key="up" type="button" aria-label="前进">▲<small>前进 W</small></button>
+        </div>
+        <div class="touch-hint">按住方向键打方向 · 按住前进/倒车走车 · 松手即停</div>
+        <div class="key-hint">键盘：<b>W A S D</b> 驾驶 · <b>C</b> 回正 · <b>R</b> 重来 · <b>空格</b> 刹停　|　手柄：左摇杆/十字键转向 · <b>RT</b> 前进 · <b>LT</b> 倒车 · <b>X</b> 回正 · <b>Start</b> 菜单</div>
+      </div>
+
+    </div>
+
+    <aside class="side">
+      <section class="card lesson-card">
+        <div class="card-head"><span class="dot"></span><h2 id="lesson-title">转向实验室</h2></div>
+        <div class="goal-line" id="goal-line"></div>
+        <div class="lesson-body" id="lesson-body"></div>
+      </section>
+
+      <section class="card physics-card">
+        <div class="card-head"><span class="dot amber"></span><h2>实时物理读数</h2></div>
+        <div class="readout-grid">
+          <div><span>前轮转角 δ</span><b id="ro-steer">0°</b></div>
+          <div><span>转弯半径 R</span><b id="ro-radius">∞</b></div>
+          <div><span>内轮差 Δ</span><b id="ro-diff">0.00 m</b></div>
+          <div><span>后轴轨迹</span><b id="ro-track">直线</b></div>
+        </div>
+        <div class="formula">R = 轴距 L ÷ tan(δ)　·　L = 2.65 m</div>
+        <label class="toggle"><input type="checkbox" id="chk-physics" checked><span>显示转向圆心、转弯圆与轮胎轨迹</span></label>
+      </section>
+
+      <section class="card lab-card" id="lab-card">
+        <div class="card-head"><span class="dot cyan"></span><h2>转向实验台</h2></div>
+        <p class="mini-note">固定一个转角自动绕圈，对比车尾画出的圆。</p>
+        <div class="slider-row">
+          <input type="range" id="demo-angle" min="10" max="35" value="15" step="1">
+          <b id="demo-angle-val">15°</b>
+        </div>
+        <div class="demo-radius">预计半径 <b id="demo-radius">9.9</b> m</div>
+        <div class="btn-row">
+          <button class="action-btn" id="btn-demo" type="button">自动绕圈</button>
+          <button class="action-btn ghost" id="btn-ghost" type="button" hidden>演示：前进去位会怎样</button>
+        </div>
+      </section>
+
+      <section class="card tips-card">
+        <div class="card-head"><span class="dot red"></span><h2>驾校生存小贴士</h2></div>
+        <ul class="tips">
+          <li>座椅和后视镜先调好——所有点位都依赖它们。</li>
+          <li>速度压到最慢，慢才有时间修方向。</li>
+          <li>方向快打快回，别一点一点磨。</li>
+          <li>看不清就停车，停车不算错。</li>
+          <li>压线别慌：先想是打早了，还是回晚了。</li>
+        </ul>
+        <div class="foot-note">一句话记住：<b>只有前轮会转，后轮永远跟着车身走。</b></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="arena" id="arena" aria-hidden="true">
+  <div class="arena-bar">
+    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v1.1.0</span></div>
+    <div class="arena-tabs" id="arena-tabs">
+      <button class="arena-tab active" data-level="0" type="button"><b>01</b><i></i></button>
+      <button class="arena-tab" data-level="1" type="button"><b>02</b><i></i></button>
+      <button class="arena-tab" data-level="2" type="button"><b>03</b><i></i></button>
+      <button class="arena-tab" data-level="3" type="button"><b>04</b><i></i></button>
+    </div>
+    <div class="arena-meta">
+      <div class="arena-rank" id="arena-rank">★ 0 / 9 · 纯新手</div>
+      <button class="arena-icon" id="arena-lesson" type="button" aria-label="查看原理">?</button>
+      <button class="arena-icon" id="arena-physics" type="button" aria-label="物理层开关">◎</button>
+      <button class="arena-icon quit" id="arena-quit" type="button" aria-label="退出游戏">⏻</button>
+      <button class="arena-icon exit" id="arena-exit" type="button" aria-label="退出竞赛模式">✕</button>
+    </div>
+  </div>
+
+  <div class="arena-body" id="arena-body"></div>
+
+  <div class="race-controls" id="race-controls" aria-label="竞赛模式操作区">
+    <div class="race-pad race-left">
+      <button class="race-btn steer" data-key="left" type="button" aria-label="向左打方向">◀<small>左打</small></button>
+      <button class="race-btn center" data-key="center" type="button" aria-label="方向回正">◎<small>回正</small></button>
+      <button class="race-btn steer" data-key="right" type="button" aria-label="向右打方向">▶<small>右打</small></button>
+    </div>
+    <div class="race-readout"><span id="race-gear">N</span><b id="race-speed">0.0</b><small>m/s</small></div>
+    <div class="race-pad race-right">
+      <button class="race-btn brake" data-key="brake" type="button" aria-label="刹车">■<small>刹车</small></button>
+      <button class="race-btn rev" data-key="down" type="button" aria-label="倒车">▼<small>倒车</small></button>
+      <button class="race-btn fwd" data-key="up" type="button" aria-label="前进">▲<small>前进</small></button>
+    </div>
+  </div>
+
+  <div class="rotate-gate" id="rotate-gate">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>横屏体验更好</h2>
+      <p>竞赛模式会自动把画面铺满屏幕，横屏时左右操作区刚好落在拇指位置。</p>
+      <div class="rotate-actions">
+        <button id="rotate-go" class="modal-btn" type="button">申请横屏</button>
+        <button id="rotate-stay" class="modal-btn sec" type="button">继续竖屏</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
