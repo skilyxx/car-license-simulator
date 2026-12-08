@@ -1,6 +1,6 @@
 # 科目二物理实验室 / Car License Simulator
 
-**当前版本：v1.1.0**（网页版、Steam 桌面版与飞牛版同源；GitHub Pages 已同步最新三维视角）
+**当前版本：v2.0.0**（网页版、Steam 桌面版与飞牛版同源；GitHub Pages 已同步最新三维视角）
 
 一个面向从未接受过驾培的人的交互式网页小游戏。它不让你死背点位，而是让你先看见车辆怎么走，再亲手开一遍，最后用物理叠加层解释「为什么会这样」。
 
@@ -40,7 +40,7 @@
 - 手机：进入「竞赛模式」后，左侧是左右转向，右侧是前进/倒车/刹车，横屏体验最佳。
 - 点击顶部「🏁 竞赛模式」进入全屏操作；`ESC` 退出。
 
-## Steam 版（v1.1.0）
+## Steam 版（v2.0.0）
 
 `steam/` 目录是把同一套游戏封装成桌面应用、准备上架 Steam 的完整工程。
 
@@ -59,18 +59,18 @@
 
 ## GitHub Releases（唯一产物渠道）
 
-**所有构建产物都不进源码仓库**，统一发布到 GitHub Releases。v1.1.0 已上线：`https://github.com/skilyxx/car-license-simulator/releases/tag/v1.1.0`：
+**所有构建产物都不进源码仓库**，统一发布到 GitHub Releases。v2.0.0 已上线：`https://github.com/skilyxx/car-license-simulator/releases/tag/v2.0.0`：
 
-- `Subject2Lab-1.1.0-win-x64.zip`：Windows x64 便携版
-- `Subject2Lab-1.1.0-linux-amd64.deb`：Linux x64 Debian 包
-- `subject2lab-v1.1.0-nosign.fpk`：飞牛未签名测试包
-- `subject2-physics-lab-html5-v1.1.0.zip`：itch.io / Game Jolt / Newgrounds 通用 HTML5 包
+- `Subject2Lab-2.0.0-win-x64.zip`：Windows x64 便携版
+- `Subject2Lab-2.0.0-linux-amd64.deb`：Linux x64 Debian 包
+- `subject2lab-v2.0.0-nosign.fpk`：飞牛未签名测试包
+- `subject2-physics-lab-html5-v2.0.0.zip`：itch.io / Game Jolt / Newgrounds 通用 HTML5 包
 
 `GITHUB_TOKEN=<PAT> python scripts/publish-release.py` 会校验四个产物并上传到 Release；PAT 只需该仓库 Contents 读写权限，脚本不会把令牌写入仓库或资料库。
 
 ## 其他免费发布渠道
 
-`scripts/package-itch.sh` 会把网页版打包成 itch.io / Game Jolt / Newgrounds 通用的 HTML5 上传包（约 44 KB，无外部依赖）。执行后见 `dist/itch/`，发布走 Releases，不提交到仓库。
+`scripts/package-itch.sh` 会把网页版打包成 itch.io / Game Jolt / Newgrounds 通用的 HTML5 上传包（约 54 KB，含三维渲染与实战处置模块，无外部依赖）。执行后见 `dist/itch/`，发布走 Releases，不提交到仓库。
 
 - [ITCH_PUBLISH.md](ITCH_PUBLISH.md)：平台对比、itch.io 十分钟上架步骤、Microsoft Store / TapTap 后续路线。
 
@@ -78,7 +78,7 @@
 
 `fnos/` 是把同一套网页做成飞牛 NAS 应用的工程：Python 统一网关静态服务，不占端口，`platform=all`。
 
-- `bash scripts/build-fnos.sh` → `fnos/dist/subject2lab-v1.1.0-nosign.fpk`（本地测试用，不能上架）。
+- `bash scripts/build-fnos.sh` → `fnos/dist/subject2lab-v2.0.0-nosign.fpk`（本地测试用，不能上架）。
 - 正式上架需开发者账号与签名证书，见 [FNOS_PUBLISH.md](FNOS_PUBLISH.md)；证书就位后脚本自动产出签名包。
 - 飞牛应用中心是本地 NAS 应用，没有售卖收入；适合自己 NAS 上随时打开。
 

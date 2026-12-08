@@ -78,6 +78,8 @@ FILES = [
 DROP_FROM_INDEX = [
     "dist/itch/subject2-physics-lab-html5-v1.1.0.zip",
     "fnos/dist/subject2lab-v1.1.0-nosign.fpk",
+    "dist/itch/subject2-physics-lab-html5-v2.0.0.zip",
+    "fnos/dist/subject2lab-v2.0.0-nosign.fpk",
 ]
 
 BINARY_EXT = (".png", ".ico", ".zip", ".fpk")
@@ -124,7 +126,7 @@ def local_checks():
 
 
 def main():
-    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v1.1.0: incidents module and multi-platform packages"
+    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v2.0.0: WebGL2 chase/cockpit views and WASM physics core"
     local_checks()
     host, user, password = load_credentials()
 
