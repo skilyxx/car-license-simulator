@@ -37,7 +37,7 @@ PAGES = "https://skilyxx.github.io/car-license-simulator/"
 # 只上传白名单，绝不整目录上传
 FILES = [
     # 网页游戏本体（GitHub Pages 直接服务这些文件）
-    "index.html", "styles.css", "game.js",
+    "index.html", "styles.css", "game.js", "render3d.js", "physics-wasm.js",
     "incidents.html", "incidents.css", "incidents.js",
     ".gitignore",
     "README.md", "CHANGELOG.md", "DESIGN.md",
@@ -45,7 +45,7 @@ FILES = [
     # 可重复生成发布包的脚本
     "scripts/package-itch.sh", "scripts/build-fnos.sh",
     "scripts/init-fnos-signing.sh", "scripts/publish-github.py",
-    "scripts/publish-release.py", "scripts/build-deb.py",
+    "scripts/publish-release.py", "scripts/build-deb.py", "scripts/make-physics-wasm.py",
     # Steam 桌面封装（不含 node_modules / dist 大文件）
     "steam/main.js", "steam/preload.js", "steam/package.json",
     "steam/package-lock.json", "steam/steam_appid.txt",
@@ -62,6 +62,8 @@ FILES = [
     "fnos/subject2lab/ICON.PNG", "fnos/subject2lab/ICON_256.PNG",
     "fnos/subject2lab/app/www/index.html", "fnos/subject2lab/app/www/styles.css",
     "fnos/subject2lab/app/www/game.js",
+    "fnos/subject2lab/app/www/render3d.js",
+    "fnos/subject2lab/app/www/physics-wasm.js",
     "fnos/subject2lab/app/www/incidents.html",
     "fnos/subject2lab/app/www/incidents.css",
     "fnos/subject2lab/app/www/incidents.js",

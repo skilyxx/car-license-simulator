@@ -18,14 +18,14 @@ Write-Host "[1/9] 预检工具链"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Fail '未找到 node' }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Fail '未找到 npm' }
 if ($AppId -notmatch '^\d+$') { Fail "STEAM_APPID 必须是数字，当前为：$AppId" }
-foreach ($f in @('index.html','styles.css','game.js','incidents.html','incidents.css','incidents.js')) {
+foreach ($f in @('index.html','styles.css','game.js','render3d.js','physics-wasm.js','incidents.html','incidents.css','incidents.js')) {
   if (-not (Test-Path (Join-Path $WebRoot $f))) { Fail "网页源文件缺失：$WebRoot\$f" }
 }
 
 Write-Host "[2/9] 同步网页源码到 Steam 工程"
 $webOut = Join-Path $SteamRoot 'web'
 New-Item -ItemType Directory -Force -Path $webOut | Out-Null
-foreach ($f in @('index.html','styles.css','game.js','incidents.html','incidents.css','incidents.js')) {
+foreach ($f in @('index.html','styles.css','game.js','render3d.js','physics-wasm.js','incidents.html','incidents.css','incidents.js')) {
   Copy-Item -Path (Join-Path $WebRoot $f) -Destination $webOut -Force
 }
 

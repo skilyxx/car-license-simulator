@@ -89,6 +89,33 @@ button,a,.tab,.chip,.arena-tab,.arena-icon,.result-btn{touch-action:manipulation
   border:1px solid var(--line);box-shadow:var(--shadow)
 }
 canvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:none}
+
+/* ---------- WebGL2 三维视角 ---------- */
+.canvas3d{
+  position:absolute;inset:0;width:100%!important;height:100%!important;
+  aspect-ratio:auto!important;visibility:hidden;background:#8fd8f7
+}
+.hud3d{
+  display:none;position:absolute;left:16px;bottom:16px;z-index:4;pointer-events:none;
+  padding:10px 16px;border-radius:14px;color:#eaf6ff;
+  background:linear-gradient(135deg,rgba(6,18,34,.86),rgba(10,30,54,.58));
+  border:1px solid rgba(90,200,255,.35);
+  box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 0 22px rgba(56,214,198,.09);
+  backdrop-filter:blur(8px)
+}
+.hud3d.on{display:block}
+.hud3d-main{display:flex;align-items:baseline;gap:6px}
+.hud3d-main b{
+  font-size:42px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;
+  color:#fff;text-shadow:0 0 18px rgba(56,214,198,.8)
+}
+.hud3d-main span{font-size:13px;color:#8fd8f7;letter-spacing:.1em}
+.hud3d-sub{display:flex;gap:14px;margin-top:5px;font-size:12px;color:#a9c6dd}
+.hud3d-sub b{color:#fff;font-variant-numeric:tabular-nums}
+.hud3d-tech{margin-top:6px;font-size:10px;color:rgba(143,216,247,.68);letter-spacing:.08em}
+.stage.view3d .hud,.stage.view3d .stage-badge{display:none}
+.chip.view-entry{border-color:rgba(143,216,247,.42);color:#8fd8f7;background:rgba(143,216,247,.08)}
+.chip.view-entry:hover{border-color:#8fd8f7;color:#d7f2ff}
 .hud{position:absolute;left:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .hud-item{
   background:rgba(10,16,28,.82);border:1px solid rgba(255,255,255,.09);
@@ -330,6 +357,7 @@ body.arena-mode,body.race-mode{overflow:hidden}
 }
 .arena-icon.exit,.arena-icon.quit{border-color:rgba(255,107,114,.45);color:var(--red)}
 .arena-icon.off{opacity:.45}
+.arena-icon.view-3d{border-color:rgba(56,214,198,.65);color:var(--cyan);background:rgba(56,214,198,.12)}
 .arena-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
 .arena-body .stage-col{
   width:100%;height:100%;display:flex;flex-direction:column;min-height:0;max-width:none;

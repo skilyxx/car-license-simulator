@@ -19,13 +19,13 @@ echo "[1/9] 预检工具链"
 command -v node >/dev/null 2>&1 || fail "未找到 node"
 command -v npm >/dev/null 2>&1 || fail "未找到 npm"
 [[ "$APPID" =~ ^[0-9]+$ ]] || fail "STEAM_APPID 必须是数字，当前为：$APPID"
-for f in index.html styles.css game.js incidents.html incidents.css incidents.js; do
+for f in index.html styles.css game.js render3d.js physics-wasm.js incidents.html incidents.css incidents.js; do
   [[ -f "$WEB_ROOT/$f" ]] || fail "网页源文件缺失：$WEB_ROOT/$f"
 done
 
 echo "[2/9] 同步网页源码到 Steam 工程"
 mkdir -p "$STEAM_ROOT/web"
-cp "$WEB_ROOT/index.html" "$WEB_ROOT/styles.css" "$WEB_ROOT/game.js" "$WEB_ROOT/incidents.html" "$WEB_ROOT/incidents.css" "$WEB_ROOT/incidents.js" "$STEAM_ROOT/web/"
+cp "$WEB_ROOT/index.html" "$WEB_ROOT/styles.css" "$WEB_ROOT/game.js" "$WEB_ROOT/render3d.js" "$WEB_ROOT/physics-wasm.js" "$WEB_ROOT/incidents.html" "$WEB_ROOT/incidents.css" "$WEB_ROOT/incidents.js" "$STEAM_ROOT/web/"
 
 echo "[3/9] 写入 AppID（测试默认 480）"
 printf '%s\n' "$APPID" > "$STEAM_ROOT/steam_appid.txt"

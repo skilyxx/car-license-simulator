@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>科目二物理实验室 · 把点位变成直觉</title>
 <link rel="stylesheet" href="styles.css">
+<script src="physics-wasm.js"></script>
+<script src="render3d.js"></script>
 </head>
 <body>
 <div class="app">
@@ -25,6 +27,7 @@
     <div class="top-actions">
       <a class="chip incident-entry" href="incidents.html" type="button">🚨 实战处置</a>
       <button id="btn-arena" class="chip primary race-entry" type="button">🏁 竞赛模式 <small>全屏操作</small></button>
+      <button id="btn-view" class="chip view-entry" type="button" title="切换视角（V）">🎥 俯视</button>
       <button id="btn-physics" class="chip active" type="button">物理层 · 开</button>
       <button id="btn-restart" class="chip" type="button">重来 (R)</button>
       <span class="version-tag" id="version-tag-page">v1.1.0</span>
@@ -44,6 +47,13 @@
 
       <div class="stage" id="stage">
         <canvas id="game" width="1000" height="640" aria-label="驾驶操作画面"></canvas>
+        <canvas id="game3d" class="canvas3d" aria-label="三维驾驶视角"></canvas>
+
+        <div class="hud3d" id="hud3d">
+          <div class="hud3d-main"><b id="hud3d-speed">0</b><span>km/h</span></div>
+          <div class="hud3d-sub"><span>用时 <b id="hud3d-time">0.0</b>s</span><span>挡位 <b id="hud3d-gear">N</b></span></div>
+          <div class="hud3d-tech">WebGL2 · WASM 物理内核</div>
+        </div>
 
         <div class="hud">
           <div class="hud-item"><span>车速</span><b id="hud-speed">0.0</b><em>m/s</em></div>
@@ -142,6 +152,7 @@
     <div class="arena-meta">
       <div class="arena-rank" id="arena-rank">★ 0 / 9 · 纯新手</div>
       <button class="arena-icon" id="arena-lesson" type="button" aria-label="查看原理">?</button>
+      <button class="arena-icon view-icon" id="arena-view" type="button" aria-label="切换视角">俯</button>
       <button class="arena-icon" id="arena-physics" type="button" aria-label="物理层开关">◎</button>
       <button class="arena-icon quit" id="arena-quit" type="button" aria-label="退出游戏">⏻</button>
       <button class="arena-icon exit" id="arena-exit" type="button" aria-label="退出竞赛模式">✕</button>

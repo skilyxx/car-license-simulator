@@ -28,6 +28,39 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
 
+/* ---------------- WASM 物理内核（异步加载，失败自动回退纯 JS） ----------------
+   wasm 只做转向积分 theta += v*tan(delta)/L*dt；若浏览器禁用 wasm 或内嵌数据损坏，
+   stepVehicle 会无缝回退到同一公式的 JS 版本，教学结果完全一致。
+-------------------------------------------------------------------------- */
+let wasmStepTheta = null;
+(function initPhysicsWasm() {
+  try {
+    const b64 = window.S2_WASM_B64;
+    if (!b64 || typeof WebAssembly === 'undefined') return;
+    const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+    WebAssembly.instantiate(bytes, {}).then(result => {
+      const fn = result.instance && result.instance.exports && result.instance.exports.step_theta;
+      if (typeof fn === 'function') wasmStepTheta = fn;
+    }).catch(() => { wasmStepTheta = null; });
+  } catch (_) { wasmStepTheta = null; }
+})();
+
+/* ---------------- 三维渲染器（WebGL2，不可用时保持俯视教学视角） ---------------- */
+let renderer3d = null;
+function getRenderer() {
+  if (renderer3d) return renderer3d;
+  const c = $('game3d');
+  if (!c || !window.TrackRenderer3D) return null;
+  try { renderer3d = new window.TrackRenderer3D(c); }
+  catch (_) { renderer3d = null; }
+  return renderer3d;
+}
+const VIEWS = [
+  { id: 'top', label: '俯视', icon: '俯' },
+  { id: 'chase', label: '追尾视角', icon: '追' },
+  { id: 'cockpit', label: '第一人称', icon: '舱' }
+];
+
 /* ---------------- Steam 桥接（浏览器内自动降级为本地实现） ----------------
    Electron 版由 preload.js 注入 window.steamBridge，提供成就 / 云存档 / 退出。
    网页版没有该对象时全部走 localStorage，功能不缺失、不依赖任何外部服务。
@@ -198,6 +231,7 @@ const state = {
   touch: {},
   centerPulse: false,
   showPhysics: true,
+  viewMode: 'chase',
   trails: { fl: [], fr: [], rl: [], rr: [] },
   frame: 0,
   goalTimer: 0,
@@ -397,7 +431,11 @@ function stepVehicle(car, input, dt) {
 
   car.x += car.v * Math.cos(car.theta) * PX * dt;
   car.y += car.v * Math.sin(car.theta) * PX * dt;
-  car.theta += (car.v * Math.tan(car.delta) / CAR.wb) * dt;
+  if (wasmStepTheta) {
+    car.theta = wasmStepTheta(car.theta, car.v, car.delta, CAR.wb, dt);
+  } else {
+    car.theta += (car.v * Math.tan(car.delta) / CAR.wb) * dt;
+  }
 }
 function wheelPositions(car) {
   const hw = CAR.track / 2 * PX, f = CAR.wb * PX;
@@ -814,6 +852,8 @@ function setLevel(i, showIntro) {
   $('btn-demo').style.display = (i === 0) ? '' : 'none';
   $('lab-card').style.display = (i === 0) ? '' : 'none';
   $('hud-tries').textContent = '0';
+  const r3d = getRenderer();
+  if (r3d) r3d.setLevel(lv);
   if (showIntro !== false) {
     showModal(lv.intro, act => { if (act === 'ghost') { startGhost(); toast('幽灵车正在尝试前进入位…'); } });
   }
@@ -829,8 +869,13 @@ function updateReadouts() {
   $('hud-steer').textContent = degv;
   $('hud-radius').textContent = isFinite(R) ? R.toFixed(1) : '∞';
   const gear = $('race-gear'), speed = $('race-speed');
-  if (gear) gear.textContent = c.v > 0.05 ? 'D' : c.v < -0.05 ? 'R' : 'N';
+  const gearText = c.v > 0.05 ? 'D' : c.v < -0.05 ? 'R' : 'N';
+  if (gear) gear.textContent = gearText;
   if (speed) speed.textContent = Math.abs(c.v).toFixed(1);
+  const h3speed = $('hud3d-speed'), h3time = $('hud3d-time'), h3gear = $('hud3d-gear');
+  if (h3speed) h3speed.textContent = (Math.abs(c.v) * 3.6).toFixed(0);
+  if (h3time) h3time.textContent = ((performance.now() - state.startTime) / 1000).toFixed(1);
+  if (h3gear) h3gear.textContent = gearText;
   $('ro-steer').textContent = degv + '°' + (d < -0.01 ? ' 左' : d > 0.01 ? ' 右' : '');
   $('ro-radius').textContent = isFinite(R) ? R.toFixed(1) + ' m' : '∞（直行）';
   $('ro-diff').textContent = diff.toFixed(2) + ' m';
@@ -940,21 +985,38 @@ function loop(now) {
     if (state.toastTimer <= 0) $('toast').className = 'toast';
   }
 
-  // 绘制
-  asphalt();
-  lv.draw();
-  drawGoalZone(lv.goal);
-  drawTrails();
-  drawPhysicsOverlay(car);
-  if (state.crashTimer > 0) {
-    ctx.fillStyle = 'rgba(255,107,114,.10)'; ctx.fillRect(0, 0, CW, CH);
-  }
-  drawCar(car);
-  if (state.ghost) {
-    drawCar(state.ghost.car, { ghost: true });
-    if (state.ghost.hit && state.ghost.hitAt) {
-      drawCallout(state.ghost.hitAt.x, state.ghost.hitAt.y,
-        '前进入位：前轮会转、后轮不会转。车头刚想扎进车位，后轮还留在车道上，保险杠已经蹭到「' + state.ghost.hit + '」。倒车时正好相反：后轮先进位，前轮在外面摆动。');
+  // 绘制：3D 视角与俯视教学视角共用同一套物理状态
+  const r3d = state.viewMode === 'top' ? null : getRenderer();
+  if (r3d) {
+    canvas.style.visibility = 'hidden';
+    const c3 = $('game3d');
+    c3.style.visibility = 'visible';
+    r3d.setLevel(lv);
+    if (state.showPhysics) r3d.updateTrails(state.trails);
+    else r3d.updateTrails(null);
+    r3d.render(car, state.ghost, dt);
+    $('hud3d').classList.add('on');
+    $('stage').classList.add('view3d');
+  } else {
+    canvas.style.visibility = '';
+    $('game3d').style.visibility = 'hidden';
+    $('hud3d').classList.remove('on');
+    $('stage').classList.remove('view3d');
+    asphalt();
+    lv.draw();
+    drawGoalZone(lv.goal);
+    drawTrails();
+    drawPhysicsOverlay(car);
+    if (state.crashTimer > 0) {
+      ctx.fillStyle = 'rgba(255,107,114,.10)'; ctx.fillRect(0, 0, CW, CH);
+    }
+    drawCar(car);
+    if (state.ghost) {
+      drawCar(state.ghost.car, { ghost: true });
+      if (state.ghost.hit && state.ghost.hitAt) {
+        drawCallout(state.ghost.hitAt.x, state.ghost.hitAt.y,
+          '前进入位：前轮会转、后轮不会转。车头刚想扎进车位，后轮还留在车道上，保险杠已经蹭到「' + state.ghost.hit + '」。倒车时正好相反：后轮先进位，前轮在外面摆动。');
+      }
     }
   }
 
@@ -975,6 +1037,23 @@ function setPhysics(on) {
   ab.classList.toggle('off', !state.showPhysics);
   ab.textContent = state.showPhysics ? '◎' : '◌';
 }
+/* 视角切换：俯视教学 → 追尾视角 → 第一人称，循环切换 */
+function cycleView() {
+  const r = getRenderer();
+  if (!r) { toast('当前环境不支持 WebGL2，已保持俯视教学视角', 'bad'); return; }
+  const i = VIEWS.findIndex(v => v.id === state.viewMode);
+  const v = VIEWS[(i + 1) % VIEWS.length];
+  state.viewMode = v.id;
+  r.setView(v.id);
+  $('btn-view').textContent = '🎥 ' + v.label;
+  const ab = $('arena-view');
+  ab.textContent = v.icon;
+  ab.classList.toggle('view-3d', v.id !== 'top');
+  toast('视角：' + v.label + (v.id === 'top' ? ' · 教学叠加层可见' : ' · WebGL2 实时渲染'), 'good');
+}
+$('btn-view').addEventListener('click', () => { sfx.tap(); cycleView(); });
+$('arena-view').addEventListener('click', () => { sfx.tap(); cycleView(); });
+
 $('btn-restart').addEventListener('click', () => { sfx.tap(); setLevel(state.index, false); });
 $('btn-physics').addEventListener('click', () => { sfx.tap(); setPhysics(!state.showPhysics); });
 $('chk-physics').addEventListener('change', e => setPhysics(e.target.checked));
@@ -1019,6 +1098,7 @@ const keyMap = {
 };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && state.arena) { exitArena(); return; }
+  if (e.key === 'v' || e.key === 'V') { cycleView(); return; }
   const k = keyMap[e.key];
   if (!k) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
@@ -1115,6 +1195,15 @@ $('rotate-stay').addEventListener('click', () => {
 const params = new URLSearchParams(location.search);
 const initialLevel = Math.max(0, Math.min(levels.length - 1, parseInt(params.get('level') || '0', 10) || 0));
 const skipIntro = params.get('skip') === '1';
+
+(function initViewUI() {
+  const v = VIEWS.find(x => x.id === state.viewMode);
+  if ($('btn-view')) $('btn-view').textContent = '🎥 ' + v.label;
+  const ab = $('arena-view');
+  if (ab) { ab.textContent = v.icon; ab.classList.toggle('view-3d', v.id !== 'top'); }
+  const r = getRenderer();
+  if (r) r.setView(state.viewMode);
+})();
 
 $('version-tag-page').textContent = 'v' + VERSION;
 $('version-tag-arena').textContent = 'v' + VERSION;
