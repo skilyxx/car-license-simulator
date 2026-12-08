@@ -68,12 +68,14 @@ if (-not $exe) { Fail '未找到生成的可执行文件' }
 $appIdFile = Join-Path $exe.DirectoryName 'steam_appid.txt'
 if (-not (Test-Path $appIdFile)) { Fail 'steam_appid.txt 未复制到 exe 同目录' }
 if ((Get-Content $appIdFile -Raw).Trim() -ne $AppId) { Fail 'exe 旁 AppID 与构建参数不一致' }
-$zip = Get-ChildItem -Path (Join-Path $SteamRoot 'dist') -Filter *.zip -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $zip) { Fail '未找到 zip 产物' }
+$version = (& node -p "require('$SteamRoot/package.json').version").Trim()
+if ($LASTEXITCODE -ne 0 -or -not $version) { Fail '无法读取 package.json 版本号' }
+$zip = Get-Item -Path (Join-Path $SteamRoot "dist/Subject2Lab-$version-x64.zip") -ErrorAction SilentlyContinue
+if (-not $zip -or $zip.Length -eq 0) { Fail "未找到本次构建版本的 zip 产物：$version" }
 
 Write-Host "完成"
-$deb = Get-ChildItem -Path (Join-Path $SteamRoot 'dist') -Filter *.deb -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $deb) { Fail '未找到 Linux deb 产物' }
+$deb = Get-Item -Path (Join-Path $SteamRoot "dist/Subject2Lab-$version-linux-amd64.deb") -ErrorAction SilentlyContinue
+if (-not $deb -or $deb.Length -eq 0) { Fail "未找到本次构建版本的 deb 产物：$version" }
 Write-Host "  EXE: $($exe.FullName)"
 Write-Host "  ZIP: $($zip.FullName)"
 Write-Host "  DEB: $($deb.FullName)"

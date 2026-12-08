@@ -85,10 +85,11 @@ def collect_assets():
         ("steam/dist/Subject2Lab-2.0.0-x64.zip",
          "Subject2Lab-2.0.0-win-x64.zip"),
     ]
-    debs = sorted(glob.glob(os.path.join(ROOT, "steam", "dist", "*.deb")))
-    if not debs:
-        fail("未找到 Linux deb 产物，请先运行 steam/scripts/build.sh")
-    candidates.append((os.path.relpath(debs[0], ROOT), "Subject2Lab-2.0.0-linux-amd64.deb"))
+    # 按 TAG 精确取本次版本产物，避免 glob 命中历史版本旧包
+    expected_deb = os.path.join(ROOT, "steam", "dist", "Subject2Lab-2.0.0-linux-amd64.deb")
+    if not os.path.isfile(expected_deb):
+        fail("未找到本次版本的 Linux deb 产物：%s（请先运行 steam/scripts/build.sh）" % expected_deb)
+    candidates.append((os.path.relpath(expected_deb, ROOT), "Subject2Lab-2.0.0-linux-amd64.deb"))
 
     assets = []
     for rel, name in candidates:
