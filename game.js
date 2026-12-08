@@ -10,7 +10,7 @@
      dtheta/dt = v*tan(delta) / L
    ============================================================ */
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const PX = 30;                       // 每米像素
 const CW = 1000, CH = 640;
 // 画布按 CSS 等比缩小到手机宽度，画面内文字要反向放大才能保持可读
@@ -231,6 +231,7 @@ const state = {
   touch: {},
   centerPulse: false,
   showPhysics: true,
+  soundOn: true,
   viewMode: 'chase',
   trails: { fl: [], fr: [], rl: [], rr: [] },
   frame: 0,
@@ -305,7 +306,9 @@ function showPauseMenu() {
 }
 function quitGame() {
   if (Steam.available && Steam.quitGame) { Steam.quitGame(); return; }
-  toast('网页版请直接关闭标签页退出', 'good');
+  // 网页版是游戏外壳：退出 = 回到大厅，而不是让用户去找浏览器标签页
+  if (state.arena) exitArena();
+  else showLobby();
 }
 
 /* ---------------- 激励：星级 / 段位 / 本地存档 ---------------- */
@@ -339,6 +342,13 @@ function updateRankUI() {
     const star = t.querySelector('i');
     if (star) star.textContent = starsOf(k) ? '★'.repeat(starsOf(k)) : '';
   });
+  const ls = $('lobby-stars'); if (ls) ls.textContent = n;
+  const lr = $('lobby-rank'); if (lr) lr.textContent = rankOf(n) + ' · ' + (n ? '继续冲刺全三星' : '从零看懂车辆轨迹');
+  const la = $('lobby-ach'); if (la) la.textContent = Object.keys(unlocked).filter(k => unlocked[k]).length;
+  document.querySelectorAll('.lv-stars').forEach(el => {
+    const s = starsOf(Number(el.dataset.stars) || 0);
+    el.textContent = s ? '★'.repeat(s) + '☆'.repeat(3 - s) : '☆☆☆';
+  });
 }
 
 /* ---------------- 轻量音效（无需外部资源） ---------------- */
@@ -353,6 +363,7 @@ function audio() {
   return audioCtx;
 }
 function tone(freq, dur, type, vol, delay) {
+  if (!state.soundOn) return;
   const ac = audio(); if (!ac) return;
   const t0 = ac.currentTime + (delay || 0);
   const o = ac.createOscillator(), g = ac.createGain();
@@ -743,7 +754,7 @@ function updateGhost(rawDt) {
 
 /* ---------------- UI ---------------- */
 /* ---------------- 沉浸训练场 ---------------- */
-const arenaEl = $('arena'), arenaBody = $('arena-body');
+const arenaEl = $('arena'), arenaBody = $('arena-body'), lobbyEl = $('lobby');
 const stageCol = document.querySelector('.stage-col');
 const mainEl = document.querySelector('.main');
 const sideEl = document.querySelector('.side');
@@ -777,6 +788,7 @@ function checkRotateGate() {
 }
 function enterArena() {
   if (state.arena) return;
+  hideLobby();
   state.arena = true;
   state.portraitOK = false;
   audio(); sfx.enter();
@@ -807,7 +819,103 @@ function exitArena() {
   document.body.classList.remove('arena-mode', 'race-mode');
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
   try { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (_) {}
+  showLobby();
 }
+/* ---------- 游戏大厅交互 ---------- */
+const INTRO_KEY = 'subject2-lab-intro-seen-v1';
+function showLobby() {
+  if (!lobbyEl) return;
+  lobbyEl.classList.add('on');
+  document.body.classList.add('lobby-mode');
+  state.arena = false;
+  updateRankUI();
+}
+function hideLobby() {
+  if (!lobbyEl) return;
+  lobbyEl.classList.remove('on');
+  document.body.classList.remove('lobby-mode');
+  lobbyDialogClose();
+}
+function lobbyDialogClose() { const d = $('lobby-dialog'); if (d) d.classList.add('hidden'); }
+function lobbyDialog(kicker, title, body) {
+  $('ld-kicker').textContent = kicker;
+  $('ld-title').textContent = title;
+  $('ld-body').innerHTML = body;
+  $('lobby-dialog').classList.remove('hidden');
+}
+function startFromLobby(i, opts) {
+  opts = opts || {};
+  sfx.tap();
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(INTRO_KEY) || '{}') || {}; } catch (_) {}
+  const intro = opts.intro === true || (opts.intro !== false && !seen[i]);
+  setLevel(i, intro);
+  if (intro) { seen[i] = 1; try { localStorage.setItem(INTRO_KEY, JSON.stringify(seen)); } catch (_) {} }
+  enterArena();
+  if (opts.demo && i === 0) {
+    state.demo = true;
+    $('btn-demo').textContent = '停止演示';
+    toast('自动绕圈：看车尾画出的圆', 'good');
+  }
+}
+function setLobbyNav(act) {
+  document.querySelectorAll('.l-nav button').forEach(b => b.classList.toggle('active', b.dataset.lobby === act));
+}
+if (lobbyEl) {
+  lobbyEl.addEventListener('click', e => {
+    const lv = e.target.closest('[data-level]');
+    if (lv) { startFromLobby(Number(lv.dataset.level) || 0, { demo: lv.dataset.demo === '1' }); return; }
+    const btn = e.target.closest('[data-lobby]');
+    if (!btn) return;
+    const act = btn.dataset.lobby;
+    sfx.tap();
+    if (act === 'home') {
+      lobbyDialogClose(); setLobbyNav('home');
+      const c = lobbyEl.querySelector('.l-content'); if (c) c.scrollTop = 0;
+    } else if (act === 'levels') {
+      setLobbyNav('levels');
+      const t = lobbyEl.querySelector('.l-section-title'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'race') {
+      startFromLobby(state.index, { intro: false });
+    } else if (act === 'incident') {
+      window.location.href = 'incidents.html';
+    } else if (act === 'help') {
+      lobbyDialog('操作指南', '怎么玩',
+        `<p>选择关卡卡片后进入<b>全屏操作区</b>，整个屏幕都是驾驶区，没有网页外壳。</p>
+         <p><b>键盘</b>：W/A/S/D 或方向键驾驶，C 回正，空格刹停，R 重来，V 切换视角，Esc 返回大厅。</p>
+         <p><b>手机</b>：左侧打方向，右侧前进/倒车/刹车，横屏时拇指刚好落在操作区。</p>
+         <p><b>手柄</b>：左摇杆转向，RT 前进，LT 倒车，X 回正，Start 暂停菜单。</p>
+         <p>核心原理只有一句：<b>只有前轮会转向，后轮永远沿着车身方向走。</b></p>`);
+    } else if (act === 'achievements') {
+      const got = Object.keys(ACHIEVEMENTS).filter(k => unlocked[k]);
+      lobbyDialog('成长记录', '成就与段位',
+        `<p>当前段位：<b>${rankOf(totalStars())}</b>　★ ${totalStars()} / 9</p>
+         <p>已解锁 ${got.length} / ${Object.keys(ACHIEVEMENTS).length} 个成就：</p>
+         <p>${got.length ? got.map(k => '🏆 ' + ACHIEVEMENTS[k]).join('<br>') : '还没有解锁成就。第一关开起来就能拿到「初次上路」和「角度实验家」。'}</p>`);
+    } else if (act === 'more') {
+      lobbyDialog('关于', '更多内容',
+        `<p>版本 v2.1.0 · WebGL2 三维视角 + WASM 物理内核。</p>
+         <p>「实战处置」模块有 12 个真实路况险情与保险自费计算器；「转向实验台」可以固定转角看车尾画圆。</p>
+         <p>全部资源离线可用，成绩只保存在本机，不上传。</p>`);
+    }
+  });
+  $('ld-close').addEventListener('click', lobbyDialogClose);
+  $('lobby-dialog').addEventListener('click', e => { if (e.target === $('lobby-dialog')) lobbyDialogClose(); });
+  $('lobby-sound').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    const b = $('lobby-sound');
+    b.textContent = state.soundOn ? '🔊' : '🔇';
+    b.classList.toggle('off', !state.soundOn);
+    b.title = state.soundOn ? '音效已开' : '音效已关';
+    if (state.soundOn) sfx.tap();
+  });
+  $('lobby-view').addEventListener('click', () => {
+    cycleView();
+    const v = VIEWS.find(x => x.id === state.viewMode);
+    $('lobby-view').textContent = v && v.id === 'top' ? '▦' : '🎥';
+  });
+}
+
 window.addEventListener('resize', () => { fitArena(); checkRotateGate(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { fitArena(); checkRotateGate(); }, 200));
 
@@ -1097,7 +1205,11 @@ const keyMap = {
   c: 'center', C: 'center', ' ': 'brake'
 };
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.arena) { exitArena(); return; }
+  if (e.key === 'Escape') {
+    const d = $('lobby-dialog');
+    if (d && !d.classList.contains('hidden')) { lobbyDialogClose(); return; }
+    if (state.arena) { exitArena(); return; }
+  }
   if (e.key === 'v' || e.key === 'V') { cycleView(); return; }
   const k = keyMap[e.key];
   if (!k) return;
@@ -1201,14 +1313,17 @@ const skipIntro = params.get('skip') === '1';
   if ($('btn-view')) $('btn-view').textContent = '🎥 ' + v.label;
   const ab = $('arena-view');
   if (ab) { ab.textContent = v.icon; ab.classList.toggle('view-3d', v.id !== 'top'); }
+  if ($('lobby-view')) $('lobby-view').textContent = v.id === 'top' ? '▦' : '🎥';
   const r = getRenderer();
   if (r) r.setView(state.viewMode);
 })();
 
 $('version-tag-page').textContent = 'v' + VERSION;
 $('version-tag-arena').textContent = 'v' + VERSION;
+if ($('lobby-ver')) $('lobby-ver').textContent = 'v' + VERSION;
 updateDemoLabel();
 setLevel(initialLevel, false);
+showLobby();
 if (params.get('ghost') === '1' && initialLevel === 2) {
   startGhost();
   toast('幽灵车正在尝试前进入位…');
@@ -1217,6 +1332,6 @@ if (params.get('demo') === '1' && initialLevel === 0) {
   state.demo = true;
   $('btn-demo').textContent = '停止演示';
 }
-if (!skipIntro) showModal(levels[initialLevel].intro);
+if (params.get('intro') === '1') showModal(levels[initialLevel].intro);
 requestAnimationFrame(loop);
 })();

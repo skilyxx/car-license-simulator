@@ -1,7 +1,7 @@
 # 快速免费上架：平台对比与 itch.io 操作手册
 
 > 核查时间：2026-12-07。平台政策会变，正式提交前以各平台开发者后台为准。
-> 本项目已有可直接上传的 HTML5 包：`dist/itch/subject2-physics-lab-html5-v2.0.0.zip`
+> 本项目已有可直接上传的 HTML5 包：`dist/itch/subject2-physics-lab-html5-v2.1.0.zip`
 
 ## 一句话结论
 
@@ -39,7 +39,7 @@
 bash scripts/package-itch.sh
 ```
 
-产物：`dist/itch/subject2-physics-lab-html5-v2.0.0.zip`（约 54 KB，内含 `index.html`、`styles.css`、`game.js`、`render3d.js`、`physics-wasm.js`、`incidents.html/css/js`，全部在 zip 根目录，无外部网络依赖）。
+产物：`dist/itch/subject2-physics-lab-html5-v2.1.0.zip`（约 54 KB，内含 `index.html`、`styles.css`、`game.js`、`render3d.js`、`physics-wasm.js`、`incidents.html/css/js`，全部在 zip 根目录，无外部网络依赖）。
 
 > 源码改了就重跑这个脚本。版本号从 `game.js` 自动读取，不用手改文件名。
 

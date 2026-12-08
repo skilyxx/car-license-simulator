@@ -68,8 +68,9 @@ if (-not $exe) { Fail '未找到生成的可执行文件' }
 $appIdFile = Join-Path $exe.DirectoryName 'steam_appid.txt'
 if (-not (Test-Path $appIdFile)) { Fail 'steam_appid.txt 未复制到 exe 同目录' }
 if ((Get-Content $appIdFile -Raw).Trim() -ne $AppId) { Fail 'exe 旁 AppID 与构建参数不一致' }
-$version = (& node -p "require('$SteamRoot/package.json').version").Trim()
-if ($LASTEXITCODE -ne 0 -or -not $version) { Fail '无法读取 package.json 版本号' }
+# 不用 node require 拼路径：Windows 路径中的反斜杠在 JS 字符串里会被当转义符
+$version = (Get-Content (Join-Path $SteamRoot 'package.json') -Raw | ConvertFrom-Json).version
+if (-not $version) { Fail '无法读取 package.json 版本号' }
 $zip = Get-Item -Path (Join-Path $SteamRoot "dist/Subject2Lab-$version-x64.zip") -ErrorAction SilentlyContinue
 if (-not $zip -or $zip.Length -eq 0) { Fail "未找到本次构建版本的 zip 产物：$version" }
 

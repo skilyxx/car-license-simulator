@@ -4,7 +4,7 @@
 
 Windows 上没有 fpm，改在跳板机（Ubuntu）用 dpkg-deb 完成：
 本地打包解包目录 -> SFTP 上传 -> 跳板机生成 control/desktop/icon ->
-dpkg-deb --build -> 下载回 steam/dist/Subject2Lab-2.0.0-linux-amd64.deb。
+dpkg-deb --build -> 下载回 steam/dist/Subject2Lab-2.1.0-linux-amd64.deb。
 
 前置：先运行 `npm run build:linux`（electron-builder --linux --x64 --dir），
 生成 steam/dist/linux-unpacked。凭据读取规则同 publish-github.py。
@@ -25,11 +25,11 @@ WORKSPACE = os.path.dirname(ROOT)
 CRED = os.path.join(WORKSPACE, ".workbuddy", "credentials.md")
 SRC = os.path.join(ROOT, "steam", "dist", "linux-unpacked")
 ICON = os.path.join(ROOT, "steam", "assets", "icon.png")
-OUT = os.path.join(ROOT, "steam", "dist", "Subject2Lab-2.0.0-linux-amd64.deb")
-REMOTE = "/home/yeon/subject2-deb-build/v2.0.0"
+OUT = os.path.join(ROOT, "steam", "dist", "Subject2Lab-2.1.0-linux-amd64.deb")
+REMOTE = "/home/yeon/subject2-deb-build/v2.1.0"
 
 CONTROL = """Package: subject2-lab-steam
-Version: 2.0.0
+Version: 2.1.0
 Section: games
 Priority: optional
 Architecture: amd64
@@ -123,9 +123,9 @@ def main():
         "chmod 755 pkg/opt/subject2-lab/subject2-lab-steam "
         "pkg/opt/subject2-lab/chrome_crashpad_handler; "
         "find pkg/opt/subject2-lab -type d -exec chmod 755 {} +; "
-        "dpkg-deb --build pkg %s/Subject2Lab-2.0.0-linux-amd64.deb" % (REMOTE, REMOTE), 360)
+        "dpkg-deb --build pkg %s/Subject2Lab-2.1.0-linux-amd64.deb" % (REMOTE, REMOTE), 360)
 
-    remote_deb = posixpath.join(REMOTE, "Subject2Lab-2.0.0-linux-amd64.deb")
+    remote_deb = posixpath.join(REMOTE, "Subject2Lab-2.1.0-linux-amd64.deb")
     if run("test -s %s && echo YES" % remote_deb)[0] != "YES":
         sftp.close(); c.close()
         fail("跳板机 dpkg-deb 构建失败：%s %s" % (out[:300], err[:400]))

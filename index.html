@@ -9,6 +9,155 @@
 <script src="render3d.js"></script>
 </head>
 <body>
+
+<!-- ============ 游戏大厅：全屏入口，不再以网页作为首页 ============ -->
+<div class="lobby on" id="lobby" aria-label="游戏大厅">
+  <div class="lobby-sky" aria-hidden="true"><div class="lobby-road"></div></div>
+
+  <header class="l-top">
+    <div class="l-brand">
+      <div class="l-logo">驾</div>
+      <div>
+        <div class="l-name">科目二物理实验室 <span class="l-ver" id="lobby-ver">v2.1.0</span></div>
+        <div class="l-rank" id="lobby-rank">纯新手 · 从零看懂车辆轨迹</div>
+      </div>
+    </div>
+    <div class="l-wallet">
+      <div class="w-chip"><span class="w-icon star">★</span><b id="lobby-stars">0</b><small>/ 9 星</small></div>
+      <div class="w-chip"><span class="w-icon gem">◆</span><b id="lobby-ach">0</b><small>成就</small></div>
+    </div>
+    <div class="l-topbtns">
+      <button class="l-icon" id="lobby-sound" type="button" title="音效开关">♪</button>
+      <button class="l-icon" id="lobby-view" type="button" title="切换视角">🎥</button>
+      <button class="l-icon" id="lobby-help" type="button" title="玩法说明">?</button>
+    </div>
+  </header>
+
+  <div class="l-body">
+    <nav class="l-rail" aria-label="快捷功能">
+      <button class="rail-btn active" data-lobby="home" type="button"><span>⌂</span><small>大厅</small></button>
+      <button class="rail-btn" data-level="0" type="button"><span>01</span><small>实验室</small></button>
+      <button class="rail-btn" data-level="1" type="button"><span>02</span><small>倒库</small></button>
+      <button class="rail-btn" data-level="2" type="button"><span>03</span><small>侧方</small></button>
+      <button class="rail-btn" data-level="3" type="button"><span>04</span><small>直角</small></button>
+    </nav>
+
+    <div class="l-content">
+      <section class="l-hero">
+        <div class="hero-copy">
+          <div class="hero-kicker">新手指引 · 第一章</div>
+          <h2>别背点位<br><em>看懂车怎么走</em></h2>
+          <p>只有前轮会转，后轮永远跟着车身走。四个关卡把这句话，变成你能亲手开出来的轨迹。</p>
+          <div class="hero-actions">
+            <button class="hero-start" id="lobby-start" type="button">开始训练 <b>▶</b></button>
+            <button class="hero-lesson" data-lobby="help" type="button">玩法说明</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 360" class="mascot">
+            <defs>
+              <linearGradient id="coatG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f6fbff"/><stop offset="1" stop-color="#a9c9e0"/>
+              </linearGradient>
+              <linearGradient id="helmG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff2c4"/><stop offset="1" stop-color="#f0a93f"/>
+              </linearGradient>
+              <linearGradient id="visorG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#59e0d0"/><stop offset="1" stop-color="#1d7f9c"/>
+              </linearGradient>
+              <linearGradient id="wheelG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#37506c"/><stop offset="1" stop-color="#14243a"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="163" cy="344" rx="112" ry="12" fill="#06121f" opacity=".45"/>
+            <path d="M88 340 L104 222 Q160 196 216 222 L232 340 Z" fill="url(#coatG)"/>
+            <path d="M104 232 L160 268 L216 232 L208 262 L160 292 L112 262 Z" fill="#ffb454" opacity=".95"/>
+            <path d="M132 222 L160 246 L188 222" fill="none" stroke="#6c8ba5" stroke-width="5"/>
+            <rect x="139" y="250" width="42" height="34" rx="7" fill="#152b43"/>
+            <circle cx="160" cy="267" r="10" fill="#38d6c6"/>
+            <path d="M154 267 h12 M160 261 v12" stroke="#06231f" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="160" cy="155" r="61" fill="#f7d9b8"/>
+            <path d="M99 150 Q100 82 160 78 Q220 82 221 150 L207 143 Q199 110 160 108 Q121 110 113 143 Z" fill="url(#helmG)"/>
+            <path d="M92 148 Q160 132 228 148 L226 168 Q160 154 94 168 Z" fill="url(#visorG)" stroke="#0d4661" stroke-width="4"/>
+            <ellipse cx="137" cy="157" rx="9" ry="11" fill="#0b2233"/>
+            <ellipse cx="183" cy="157" rx="9" ry="11" fill="#0b2233"/>
+            <circle cx="140" cy="153" r="3" fill="#d8fbff"/><circle cx="186" cy="153" r="3" fill="#d8fbff"/>
+            <path d="M147 190 Q160 203 173 190" fill="none" stroke="#b6584c" stroke-width="5" stroke-linecap="round"/>
+            <path d="M216 226 Q258 214 272 246 L280 268" fill="none" stroke="url(#coatG)" stroke-width="24" stroke-linecap="round"/>
+            <circle cx="282" cy="272" r="15" fill="#f7d9b8"/>
+            <circle cx="148" cy="304" r="45" fill="none" stroke="url(#wheelG)" stroke-width="14"/>
+            <circle cx="148" cy="304" r="8" fill="#38d6c6"/>
+            <path d="M105 304 H191 M148 260 V344" stroke="#263b55" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="hero-badge">★ 教练陪你练</div>
+        </div>
+      </section>
+
+      <div class="l-section-title"><h3>训练关卡</h3><span>选择模块 · 即刻开始</span></div>
+      <div class="l-levels">
+        <button class="level-card c0" data-level="0" type="button">
+          <span class="lv-num">01</span><span class="lv-art">↻</span>
+          <b>转向实验室</b><small>前轮转角与转弯半径</small>
+          <span class="lv-stars" data-stars="0">☆☆☆</span>
+        </button>
+        <button class="level-card c1" data-level="1" type="button">
+          <span class="lv-num">02</span><span class="lv-art">▣</span>
+          <b>倒车入库</b><small>为什么后轮先入才可控</small>
+          <span class="lv-stars" data-stars="1">☆☆☆</span>
+        </button>
+        <button class="level-card c2" data-level="2" type="button">
+          <span class="lv-num">03</span><span class="lv-art">▤</span>
+          <b>侧方停车</b><small>幽灵车演示前进入位会撞</small>
+          <span class="lv-stars" data-stars="2">☆☆☆</span>
+        </button>
+        <button class="level-card c3" data-level="3" type="button">
+          <span class="lv-num">04</span><span class="lv-art">⌞</span>
+          <b>直角转弯</b><small>前后轮轨迹与内轮差</small>
+          <span class="lv-stars" data-stars="3">☆☆☆</span>
+        </button>
+      </div>
+    </div>
+
+    <aside class="l-side">
+      <button class="mode-card race" data-lobby="race" type="button">
+        <span class="mc-tag">推荐</span><span class="mc-art">🏁</span>
+        <b>竞赛模式</b><small>全屏操作 · 赛车视角</small>
+      </button>
+      <button class="mode-card incident" data-lobby="incident" type="button">
+        <span class="mc-tag red">真实路况</span><span class="mc-art">🚨</span>
+        <b>实战处置</b><small>12 个险情决策场景</small>
+      </button>
+      <button class="mode-card lab" data-level="0" data-demo="1" type="button">
+        <span class="mc-tag cyan">自由实验</span><span class="mc-art">🧪</span>
+        <b>转向实验台</b><small>固定转角看车尾画圆</small>
+      </button>
+      <div class="daily-tip"><span>今日提示</span><p>压线别慌：先想是打早了，还是回晚了。</p></div>
+    </aside>
+  </div>
+
+  <footer class="l-bottom">
+    <nav class="l-nav" aria-label="底部导航">
+      <button class="active" data-lobby="home" type="button"><span>⌂</span><small>首页</small></button>
+      <button data-lobby="levels" type="button"><span>▦</span><small>关卡</small></button>
+      <button data-lobby="incident" type="button"><span>🚨</span><small>实战</small></button>
+      <button data-lobby="achievements" type="button"><span>★</span><small>成就</small></button>
+      <button data-lobby="more" type="button"><span>⋯</span><small>更多</small></button>
+    </nav>
+    <button class="quick-start" id="lobby-quick" type="button">
+      <span>经典 · 初级场</span><b>快速开始</b><i>▶</i>
+    </button>
+  </footer>
+
+  <div class="l-dialog hidden" id="lobby-dialog" role="dialog" aria-modal="true">
+    <div class="ld-card">
+      <div class="ld-kicker" id="ld-kicker">提示</div>
+      <h2 id="ld-title">玩法说明</h2>
+      <div class="ld-body" id="ld-body"></div>
+      <button class="ld-close" id="ld-close" type="button">知道啦</button>
+    </div>
+  </div>
+</div>
+
 <div class="app">
 
   <div class="rotate-tip" id="rotate-tip">
@@ -30,7 +179,7 @@
       <button id="btn-view" class="chip view-entry" type="button" title="切换视角（V）">🎥 俯视</button>
       <button id="btn-physics" class="chip active" type="button">物理层 · 开</button>
       <button id="btn-restart" class="chip" type="button">重来 (R)</button>
-      <span class="version-tag" id="version-tag-page">v2.0.0</span>
+      <span class="version-tag" id="version-tag-page">v2.1.0</span>
       <button id="btn-quit" class="chip quit" type="button" aria-label="退出游戏">⏻ 退出</button>
     </div>
   </header>
@@ -142,7 +291,7 @@
 
 <div class="arena" id="arena" aria-hidden="true">
   <div class="arena-bar">
-    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v2.0.0</span></div>
+    <div class="arena-title"><span class="arena-logo">驾</span><span class="arena-name">科目二 · 竞赛模式</span><span class="version-tag" id="version-tag-arena">v2.1.0</span></div>
     <div class="arena-tabs" id="arena-tabs">
       <button class="arena-tab active" data-level="0" type="button"><b>01</b><i></i></button>
       <button class="arena-tab" data-level="1" type="button"><b>02</b><i></i></button>

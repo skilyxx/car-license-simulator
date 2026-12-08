@@ -54,6 +54,7 @@ FILES = [
     "steam/scripts/build.sh", "steam/scripts/build.ps1",
     "steam/scripts/upload.sh", "steam/scripts/upload.ps1",
     "steam/scripts/app_build.vdf.template", "steam/scripts/capture-assets.js",
+    "steam/scripts/capture-lobby.js",
     # 飞牛应用工程（正式工程目录，排除模板/工具/系统杂项）
     "fnos/scripts/make-icons.js",
     "fnos/subject2lab/manifest",
@@ -126,7 +127,7 @@ def local_checks():
 
 
 def main():
-    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v2.0.0: WebGL2 chase/cockpit views and WASM physics core"
+    msg = sys.argv[1] if len(sys.argv) > 1 else "Release v2.1.0: full-screen game lobby and mode entrance"
     local_checks()
     host, user, password = load_credentials()
 

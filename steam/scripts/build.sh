@@ -55,7 +55,9 @@ EXE="$(find "$STEAM_ROOT/dist/win-unpacked" -maxdepth 1 -iname '*.exe' -print -q
 EXEDIR="$(dirname "$EXE")"
 [[ -f "$EXEDIR/steam_appid.txt" ]] || fail "steam_appid.txt 未复制到 exe 同目录"
 [[ "$(tr -d '[:space:]' < "$EXEDIR/steam_appid.txt")" == "$APPID" ]] || fail "exe 旁 AppID 与构建参数不一致"
-VERSION="$(node -p "require('$STEAM_ROOT/package.json').version")" || fail "无法读取 package.json 版本号"
+# Git Bash 的 /c/... 路径传给 Windows Node 会导致 MODULE_NOT_FOUND，
+# 先切到工程目录再用 process.cwd() 取原生路径。
+VERSION="$(cd "$STEAM_ROOT" && node -p "require(process.cwd() + '/package.json').version")" || fail "无法读取 package.json 版本号"
 ZIP="$STEAM_ROOT/dist/Subject2Lab-${VERSION}-x64.zip"
 DEB="$STEAM_ROOT/dist/Subject2Lab-${VERSION}-linux-amd64.deb"
 [[ -s "$ZIP" ]] || fail "未找到本次构建版本的 Windows zip 产物：$ZIP"

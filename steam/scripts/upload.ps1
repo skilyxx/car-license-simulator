@@ -48,7 +48,7 @@ $vdf = $template.Replace('__APPID__',$AppId).
                  Replace('__DEPOTID__',$Depot).
                  Replace('__CONTENTROOT__',$contentRoot).
                  Replace('__OUTPUT__',$output).
-                 Replace('__DESC__','Subject2 Physics Lab v2.0.0')
+                 Replace('__DESC__','Subject2 Physics Lab v2.1.0')
 Set-Content -Path $vdfPath -Value $vdf -Encoding ascii
 Write-Host "  VDF: $vdfPath"
 

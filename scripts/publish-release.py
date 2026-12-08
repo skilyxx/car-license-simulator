@@ -9,11 +9,11 @@
 Contents: read/write。令牌只用于本机 -> 跳板机 -> GitHub API，脚本不打印令牌，
 也不把令牌写入仓库或资料库。
 
-上传资产（v2.0.0）：
-    Subject2Lab-2.0.0-win-x64.zip
-    Subject2Lab-2.0.0-linux-amd64.deb
-    subject2lab-v2.0.0-nosign.fpk
-    subject2-physics-lab-html5-v2.0.0.zip
+上传资产（v2.1.0）：
+    Subject2Lab-2.1.0-win-x64.zip
+    Subject2Lab-2.1.0-linux-amd64.deb
+    subject2lab-v2.1.0-nosign.fpk
+    subject2-physics-lab-html5-v2.1.0.zip
 """
 
 import glob
@@ -32,27 +32,27 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKSPACE = os.path.dirname(ROOT)
 CRED = os.path.join(WORKSPACE, ".workbuddy", "credentials.md")
-REMOTE_DIR = "/home/yeon/subject2-release/v2.0.0"
+REMOTE_DIR = "/home/yeon/subject2-release/v2.1.0"
 REPO = "skilyxx/car-license-simulator"
-TAG = "v2.0.0"
-RELEASE_NAME = "科目二物理实验室 v2.0.0"
+TAG = "v2.1.0"
+RELEASE_NAME = "科目二物理实验室 v2.1.0"
 PROXY = "http://127.0.0.1:7897"
 API = "https://api.github.com"
 
-RELEASE_BODY = """科目二物理实验室 v2.0.0 —— 网页版、Steam 桌面版与飞牛 NAS 版同源。
+RELEASE_BODY = """科目二物理实验室 v2.1.0 —— 网页版、Steam 桌面版与飞牛 NAS 版同源。
 
 本次更新
-- WebGL2 三维渲染：默认追尾视角、第一人称视角，`V` 键循环切换，俯视教学视角保留完整物理叠加层
-- WASM 物理内核：转向积分固化为可验证模块，加载失败自动回退 JS，结果一致
-- 实战处置模块：12 个真实路况决策场景 + 保险/自费计算器
-- Steam 桌面封装：手柄/Steam Deck 支持、成就接口、云存档接口
-- 原有四个科目二场地关卡保持不变
+- 全屏游戏大厅：打开即进入大厅，顶部资源栏（星级/成就/音效/视角）、左侧快捷列、主视觉卡片、四关宫格、模式入口与快速开始
+- 点关卡卡片直接进入全屏操作区，`Esc` 或退出按钮回大厅；原教学网页退居关卡内
+- 大厅星级/段位/成就与关卡星标共用同一份本地存档；原创内联 SVG 吉祥物与纯 CSS 赛道，无外部资源
+- 桌面 1600×900 与手机 390×844 版式验证通过；入口→操作→退出流程验证通过
+- 继承 v2.0.0：WebGL2 追尾/第一人称视角、WASM 物理内核、12 个实战处置场景，四关规则不变
 
 资产说明
-- Subject2Lab-2.0.0-win-x64.zip：Windows x64 便携版，解压后运行 exe
-- Subject2Lab-2.0.0-linux-amd64.deb：Linux x64 Debian/Ubuntu 安装包
-- subject2lab-v2.0.0-nosign.fpk：飞牛 fnOS 未签名应用，仅本地调试
-- subject2-physics-lab-html5-v2.0.0.zip：itch.io / 通用 HTML5 网页包
+- Subject2Lab-2.1.0-win-x64.zip：Windows x64 便携版，解压后运行 exe
+- Subject2Lab-2.1.0-linux-amd64.deb：Linux x64 Debian/Ubuntu 安装包
+- subject2lab-v2.1.0-nosign.fpk：飞牛 fnOS 未签名应用，仅本地调试
+- subject2-physics-lab-html5-v2.1.0.zip：itch.io / 通用 HTML5 网页包
 
 在线试玩：https://skilyxx.github.io/car-license-simulator/
 说明：教学演示用途，真实驾驶与保险请以车辆手册、当地法规和保单为准。
@@ -78,18 +78,18 @@ def load_credentials():
 
 def collect_assets():
     candidates = [
-        ("dist/itch/subject2-physics-lab-html5-v2.0.0.zip",
-         "subject2-physics-lab-html5-v2.0.0.zip"),
-        ("fnos/dist/subject2lab-v2.0.0-nosign.fpk",
-         "subject2lab-v2.0.0-nosign.fpk"),
-        ("steam/dist/Subject2Lab-2.0.0-x64.zip",
-         "Subject2Lab-2.0.0-win-x64.zip"),
+        ("dist/itch/subject2-physics-lab-html5-v2.1.0.zip",
+         "subject2-physics-lab-html5-v2.1.0.zip"),
+        ("fnos/dist/subject2lab-v2.1.0-nosign.fpk",
+         "subject2lab-v2.1.0-nosign.fpk"),
+        ("steam/dist/Subject2Lab-2.1.0-x64.zip",
+         "Subject2Lab-2.1.0-win-x64.zip"),
     ]
     # 按 TAG 精确取本次版本产物，避免 glob 命中历史版本旧包
-    expected_deb = os.path.join(ROOT, "steam", "dist", "Subject2Lab-2.0.0-linux-amd64.deb")
+    expected_deb = os.path.join(ROOT, "steam", "dist", "Subject2Lab-2.1.0-linux-amd64.deb")
     if not os.path.isfile(expected_deb):
         fail("未找到本次版本的 Linux deb 产物：%s（请先运行 steam/scripts/build.sh）" % expected_deb)
-    candidates.append((os.path.relpath(expected_deb, ROOT), "Subject2Lab-2.0.0-linux-amd64.deb"))
+    candidates.append((os.path.relpath(expected_deb, ROOT), "Subject2Lab-2.1.0-linux-amd64.deb"))
 
     assets = []
     for rel, name in candidates:
