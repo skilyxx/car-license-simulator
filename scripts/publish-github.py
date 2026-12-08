@@ -204,7 +204,7 @@ def main():
         code = out.strip()
         body = ""
         if code == "200":
-            body = run("grep -o 'incidents.html\|实战处置' /tmp/s2-pages.html | head -2")[0]
+            body = run(r"grep -o 'incidents.html\|实战处置' /tmp/s2-pages.html | head -2")[0]
             if "incidents" in body or "实战处置" in body:
                 ok = True
                 break

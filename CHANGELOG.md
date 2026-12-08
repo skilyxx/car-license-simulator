@@ -15,6 +15,7 @@
 ### 说明
 - 版本号沿用 v1.1.0（未自行递增），以 hotfix 记录。
 - 资料库总册新增《科目二物理实验室-项目全貌与多平台发布手册》。
+- 2026-12-08 同步至 GitHub Pages（`skilyxx/car-license-simulator`，提交 `78d55bb`），线上地址 `https://skilyxx.github.io/car-license-simulator/`；`scripts/publish-github.py` 为可重复发布脚本。
 
 ## v1.1.0 — 2026-12-07
 
